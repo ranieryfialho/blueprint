@@ -36,7 +36,7 @@ As skills vão para `.claude/skills/`. O arquivo `.claude/blueprint-lock.json` r
 | `grilling` | Há decisões em aberto e vale questionar o plano | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | `onp-spec-driven` | Projeto médio ou grande | [onovoprogramador/onp-spec-driven](https://github.com/onovoprogramador/onp-spec-driven) |
 | `create-rfc` | Há mais de um caminho técnico e falta decidir | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
-| `create-adr` | Uma decisão de arquitetura precisa ficar registrada | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
+| `create-adr` | Sempre em projeto médio ou grande; no pequeno, quando há decisão de arquitetura a registrar | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `impeccable` | O projeto tem telas | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
 | `ponytail` | Projeto pequeno ou médio, com o código mais simples possível | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 | `security-audit` | Há login, dados pessoais, pagamentos ou exposição à internet | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) |

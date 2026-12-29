@@ -58,6 +58,7 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 
 - Entre skills que servem ao mesmo fim, prefira a de menor `prioridade` (1 vem primeiro).
 - Sempre recomende a `technical-design-doc-creator`. O usuário pode recusar.
+- Em projeto médio ou grande, sempre recomende também a `create-adr`, mesmo junto com a `onp-spec-driven`.
 - Nas demais, recomende o mínimo.
 - Mostre uma tabela com skill e motivo, ligado ao que o usuário respondeu. Diga também o que ficou de fora, se for relevante.
 

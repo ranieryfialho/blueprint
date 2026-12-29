@@ -26,9 +26,9 @@
     "create-adr": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
       "caminho": "packages/skills-catalog/skills/(creation)/create-adr", "prioridade": 1,
-      "usar_quando": "Uma decisão de arquitetura precisa ficar registrada",
-      "evitar_quando": "Projeto descartável", "conflita_com": [],
-      "revisao": "completa", "nota": "Só texto, sem código."
+      "usar_quando": "Sempre em projeto médio ou grande, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando uma decisão de arquitetura precisa ficar registrada",
+      "evitar_quando": "Projeto pequeno sem decisão de arquitetura a registrar", "conflita_com": [],
+      "revisao": "completa", "nota": "Só texto, sem código. A onp-spec-driven também registra decisões: com as duas instaladas, use esta para os ADRs e evite documentos duplicados."
     },
     "technical-design-doc-creator": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
