@@ -19,8 +19,8 @@
     "tlc-prd": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
       "caminho": "packages/skills-catalog/skills/(development)/tlc-prd", "prioridade": 1,
-      "usar_quando": "Sempre em projeto médio ou grande: PRD do projeto inteiro, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando o problema ou o público não está claro",
-      "evitar_quando": "Projeto pequeno com problema e público já claros", "conflita_com": [],
+      "usar_quando": "Sempre em projeto médio ou grande: PRD do projeto inteiro, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando é para um cliente ou outra pessoa precisa aprovar, ou quando o problema ou o público não está claro",
+      "evitar_quando": "Projeto pequeno, sem cliente ou aprovador, com problema e público já claros", "conflita_com": [],
       "regras": "documentos.md",
       "revisao": "completa", "nota": "Só texto, sem código. O alerta médio do Snyk é porque ela pode ler reclamações ou chamados escritos por terceiros, que poderiam conter instruções maliciosas."
     },

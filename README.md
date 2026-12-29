@@ -33,7 +33,7 @@ As skills vão para `.claude/skills/`. O arquivo `.claude/blueprint-lock.json` r
 | Skill | Quando é recomendada | Origem |
 |---|---|---|
 | `technical-design-doc-creator` | Sempre: escreve o documento técnico (TDD) | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
-| `tlc-prd` | Sempre em projeto médio ou grande; no pequeno, quando o problema ou o público não está claro | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
+| `tlc-prd` | Sempre em projeto médio ou grande; no pequeno, quando é para um cliente ou outra pessoa precisa aprovar, ou quando o problema ou o público não está claro | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `grilling` | Há decisões em aberto e vale questionar o plano | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | `onp-spec-driven` | Projeto médio ou grande | [onovoprogramador/onp-spec-driven](https://github.com/onovoprogramador/onp-spec-driven) |
 | `create-rfc` | Há mais de um caminho técnico e falta decidir | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |

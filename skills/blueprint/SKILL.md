@@ -21,7 +21,7 @@ Não pergunte o que os arquivos já respondem.
 Pergunte em rodadas curtas, com uma resposta recomendada em cada pergunta. Espere a resposta antes da próxima rodada.
 Pule o que já estiver claro. Cubra:
 
-- O que vai ser construído e para quem?
+- O que vai ser construído e para quem? É para um cliente, ou outra pessoa precisa aprovar?
 - É algo rápido ou vai crescer e ser mantido?
 - Quem usa, e o que cada tipo de usuário pode fazer?
 - Quais são as partes principais e os serviços externos?
@@ -59,6 +59,7 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 - Entre skills que servem ao mesmo fim, prefira a de menor `prioridade` (1 vem primeiro).
 - Sempre recomende a `technical-design-doc-creator`. O usuário pode recusar.
 - Em projeto médio ou grande, sempre recomende também a `tlc-prd` e a `create-adr`, mesmo junto com a `onp-spec-driven`: elas documentam o projeto inteiro, e a `onp-spec-driven`, cada função grande.
+- Se o projeto é para um cliente, ou outra pessoa precisa aprovar o que será feito, recomende a `tlc-prd` em qualquer tamanho, para combinar o que está incluído.
 - Nas demais, recomende o mínimo.
 - Mostre uma tabela com skill e motivo, ligado ao que o usuário respondeu. Diga também o que ficou de fora, se for relevante.
 
