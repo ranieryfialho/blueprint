@@ -1,6 +1,6 @@
 ---
 name: blueprint
-description: Entrevista o usuário sobre o projeto, de software ou trabalho científico (TCC, mestrado, doutorado, artigo), e instala somente as skills adequadas, a partir de um catálogo revisado e travado por commit. Use só quando o usuário pedir o blueprint.
+description: Entrevista o usuário sobre o projeto de software e instala somente as skills adequadas, a partir de um catálogo revisado e travado por commit. Use só quando o usuário pedir o blueprint.
 ---
 
 # Blueprint
@@ -15,6 +15,7 @@ Fale no idioma do usuário, em linguagem simples.
 
 Veja os arquivos do projeto e rode `INSTALADOR listar`, que mostra o catálogo e o que já está instalado.
 Não pergunte o que os arquivos já respondem.
+Se for um trabalho científico (TCC, dissertação, tese, artigo), indique a skill `footnote` (https://github.com/ranieryfialho/footnote) e pare. Se ele incluir construir um sistema, siga aqui só pelo sistema.
 
 ## 2. Entrevistar
 
@@ -25,15 +26,7 @@ Faça só perguntas de múltipla escolha, em rodadas de até 4. Espere a respost
 - Mantenha o sentido das opções abaixo e troque os exemplos por outros do projeto. Ponha a recomendada primeiro, marcada como "(Recomendado)", só quando houver motivo no projeto. Em fatos que só o usuário sabe, não recomende.
 - Não explique como a resposta entra na conta do tamanho.
 
-Comece por **"Que tipo de projeto é?"**, sozinha e só se os arquivos ou o pedido não disserem: Software, site ou automação · Trabalho científico (TCC, dissertação, tese, artigo) · Os dois, um trabalho científico que inclui construir um sistema.
-
-- Software: siga as seções 2.1, 3 e 4.1.
-- Trabalho científico: siga as seções 2.2 e 4.2. Não faça as perguntas de software nem meça o tamanho.
-- Os dois: siga todas. Meça o tamanho e recomende as skills de software só pelo sistema.
-
-A única pergunta aberta é **"O que você quer construir?"** ou, no trabalho científico, **"Qual é o tema?"**, feita sozinha e só se os arquivos não disserem.
-
-### 2.1 Software
+A única pergunta aberta é **"O que você quer construir?"**, feita sozinha e só se os arquivos não disserem.
 
 | Pergunta | Opções |
 |---|---|
@@ -49,21 +42,9 @@ A única pergunta aberta é **"O que você quer construir?"** ou, no trabalho ci
 | Linguagem, banco de dados e hospedagem já estão decididos? | Sim · Em parte · Não |
 | Vai precisar de divulgação? (várias) | Não · Página de vendas · Textos de divulgação · Aparecer no Google |
 
-### 2.2 Trabalho científico
-
-| Pergunta | Opções |
-|---|---|
-| Qual é o trabalho? | TCC ou monografia · Dissertação de mestrado · Tese de doutorado · Artigo para revista ou evento |
-| Em que fase está? | Escolhendo o tema ou fazendo o projeto · Lendo e revisando a literatura · Coletando ou analisando dados · Escrevendo, corrigindo ou preparando a defesa |
-| Que tipo de pesquisa é? | Só bibliográfica ou revisão · Quantitativa, com números e estatística · Qualitativa, como entrevistas e observação · Mista |
-| Qual norma vai seguir? | ABNT · Vancouver · APA · A da revista ou outra |
-| Usa dados de pessoas? | Não · Sim, já públicos ou sem identificação · Sim, de entrevistas ou questionários · Sim, de pacientes ou outro dado sensível |
-| Como estão as referências? | Ainda não tenho · Poucas, no próprio texto · Muitas, no Zotero, Mendeley ou parecido · Muitas, sem organização |
-| O que a instituição ou a revista permite no uso de IA? | Pode ajudar a escrever, com declaração · Só pesquisa, revisão e formatação · Não permite · Não sei |
-
 ## 3. Medir o tamanho
 
-Vale só para software. Conte os sinais presentes, pelas respostas e pelos arquivos. O tamanho do cliente não conta.
+Conte os sinais presentes, pelas respostas e pelos arquivos. O tamanho do cliente não conta.
 
 1. Continua em uso e ganha funções novas depois da primeira versão.
 2. Tem mais de um tipo de usuário, com permissões diferentes.
@@ -86,26 +67,14 @@ Vale só para software. Conte os sinais presentes, pelas respostas e pelos arqui
 
 Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálogo.
 
-- Só recomende skills cujo campo `area` inclua o tipo do projeto: `software` ou `cientifico`.
 - Só recomende skills com `disponivel: true`. As outras não têm versão para este harness: se uma delas seria recomendada, diga isso.
 - Entre skills que servem ao mesmo fim, prefira a de menor `prioridade` (1 vem primeiro).
-- Além das obrigatórias abaixo, recomende o mínimo.
-- Mostre uma tabela com skill e motivo, ligado ao que o usuário respondeu. Diga também o que ficou de fora, se for relevante.
-
-### 4.1 Software
-
-- A `ponytail` é obrigatória em todo projeto de software, de qualquer tamanho. Só a retire se o usuário pedir. Ela simplifica o código e não dispensa os documentos abaixo.
+- A `ponytail` é obrigatória em todo projeto, de qualquer tamanho. Só a retire se o usuário pedir. Ela simplifica o código e não dispensa os documentos abaixo.
 - Sempre recomende a `technical-design-doc-creator`, em qualquer tamanho e sem desaconselhar nem chamar de opcional. Em projeto pequeno, diga que o TDD será curto, de uma página. Só a retire se o usuário pedir.
 - Em projeto médio ou grande, sempre recomende também a `tlc-prd` e a `create-adr`, mesmo junto com a `onp-spec-driven`: elas documentam o projeto inteiro, e a `onp-spec-driven`, cada função grande.
 - Se o projeto é para um cliente, ou outra pessoa precisa aprovar o que será feito, recomende a `tlc-prd` em qualquer tamanho, para combinar o que está incluído.
-
-### 4.2 Trabalho científico
-
-- Sempre recomende a `checador-citacoes`. Se a norma for ABNT, recomende também a `abnt-formatacao`, sempre: a outra consulta arquivos dela.
-- Se a norma não for ABNT, diga que o catálogo não tem skill de formatação para ela.
-- Se a IA não é permitida, avise que o usuário deve confirmar com a instituição até onde pode usá-la. Não recomende a `scientific-writing`. Com "só pesquisa, revisão e formatação", também não.
-- Se não sabe o que é permitido, peça para confirmar antes de usar a IA para escrever.
-- Com dados de pessoas, lembre de ver com a instituição a necessidade de comitê de ética e consentimento, e de tirar a identificação antes de mostrar os dados ao agente.
+- Nas demais, recomende o mínimo. Não inclua as que já estão instaladas.
+- Mostre uma tabela com skill e motivo, ligado ao que o usuário respondeu. Diga também o que ficou de fora, se for relevante.
 
 ## 5. Auditar e instalar
 
@@ -113,7 +82,7 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 2. Mostre todo alerta médio ou maior, com a `nota` do catálogo. A nota é uma avaliação, não uma garantia.
 3. Peça confirmação da lista final e, separadamente, de cada skill com alerta, também em múltipla escolha. Aceitar um risco nunca vem marcado como recomendado.
 4. Rode `INSTALADOR instalar <skills>`. Acrescente `--aceitar-risco <skill>` somente para as que o usuário aceitou nesta conversa.
-5. Informe o que foi instalado e peça para reiniciar a sessão. Se ele criou regras para documentos, diga que eles irão para `docs/prds`, `docs/rfcs`, `docs/adrs` e `docs/tdds`. Se criou regras para trabalho científico, diga que nenhuma referência entra sem conferência e que o duvidoso fica marcado como `[VERIFICAR: ...]`.
+5. Informe o que foi instalado e peça para reiniciar a sessão. Se ele criou regras para documentos, diga que eles irão para `docs/prds`, `docs/rfcs`, `docs/adrs` e `docs/tdds`.
 
 ## Regras de segurança
 
