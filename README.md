@@ -27,7 +27,8 @@ Você precisa de:
 - Node.js 22.20 ou mais novo
 - Python 3.10 ou mais novo
 - Git
-- acesso a este repositório no GitHub, enquanto ele for privado
+
+Até agora, a skill só foi usada de ponta a ponta no Claude Code. Nos outros programas, a instalação segue a pasta padrão `.agents/skills`, mas o uso ainda não foi testado. Se algo falhar, abra uma [issue](https://github.com/ranieryfialho/blueprint/issues).
 
 ## Usar
 
@@ -113,3 +114,7 @@ python3 .claude/skills/blueprint/scripts/blueprint.py instalar create-adr
 Fora do Claude Code, troque `.claude` por `.agents` e informe o programa antes do comando, como em `blueprint.py --harness codex listar`. Os valores aceitos são `claude`, `codex`, `cursor`, `opencode`, `antigravity`, `gemini` e `outro`.
 
 Se houver alerta e você decidir aceitá-lo, acrescente `--aceitar-risco <skill>` ao comando `instalar`.
+
+## Licença
+
+[MIT](LICENSE). As skills do catálogo não fazem parte deste repositório: cada uma é baixada da origem e segue a licença do próprio autor.
