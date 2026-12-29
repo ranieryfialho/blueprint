@@ -1,15 +1,23 @@
 # Blueprint
 
-Skill para o Claude Code que prepara um projeto novo: ela faz uma entrevista rápida, recomenda as skills adequadas e instala somente as que você aprovar.
+Skill para agentes de programação (Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e outros) que prepara um projeto novo: ela faz uma entrevista rápida, recomenda as skills adequadas e instala somente as que você aprovar.
 
 As recomendações saem de um catálogo pequeno. Cada skill dele foi lida antes de entrar e está travada em um commit específico.
 
 ## Instalar
 
-Na pasta do projeto, rode:
+Na pasta do projeto, rode o comando do programa que você usa.
+
+Claude Code:
 
 ```bash
 npx skills add ranieryfialho/blueprint -a claude-code --copy
+```
+
+Codex, Cursor, GitHub Copilot, OpenCode, Gemini CLI, Antigravity e os demais que leem `.agents/skills`:
+
+```bash
+npx skills add ranieryfialho/blueprint -a universal --copy
 ```
 
 Você precisa de:
@@ -21,12 +29,18 @@ Você precisa de:
 
 ## Usar
 
-1. Abra uma sessão nova do Claude Code na pasta do projeto e digite `/blueprint`.
-2. Responda à entrevista. Ela pula o que os arquivos do projeto já respondem.
+1. Abra uma sessão nova na pasta do projeto e digite `/blueprint`. No Codex, é `$blueprint`. Se o seu programa não tiver esse atalho, peça "use a skill blueprint".
+2. Responda à entrevista, toda em múltipla escolha. Ela pula o que os arquivos do projeto já respondem.
 3. Confira a lista recomendada e os alertas de segurança e aprove o que quiser.
 4. Reinicie a sessão para carregar as skills instaladas.
 
-As skills vão para `.claude/skills/`. O arquivo `.claude/blueprint-lock.json` registra o commit de cada uma e os alertas que você aceitou.
+No Claude Code, as skills vão para `.claude/skills/`. Nos demais, para `.agents/skills/`. O arquivo `blueprint-lock.json`, em `.claude/` ou `.agents/`, registra o commit de cada uma e os alertas que você aceitou.
+
+### Diferenças entre os programas
+
+- `onp-spec-driven`: tem versão para Claude Code, Codex, Cursor, OpenCode e Antigravity. Nos outros, não é oferecida. No Cursor e no OpenCode, vai para `.cursor/skills/` e `.opencode/skills/`. No Cursor, o comando `executar` dela aprova comandos sem perguntar.
+- `impeccable`: fora do Claude Code, é instalada a versão genérica do autor, escrita pensando no Codex.
+- As demais são iguais em todos.
 
 ## Catálogo
 
@@ -56,7 +70,7 @@ Os cuidados de cada skill estão no campo `nota` do [catálogo](skills/blueprint
 | ADR: decisão tomada | `docs/adrs/` |
 | TDD: como construir | `docs/tdds/` |
 
-Ao instalar uma skill de documentos, a `blueprint` cria `.claude/rules/blueprint-documentos.md`, que orienta o Claude a usar essas pastas. Você pode editar esse arquivo: ele não é sobrescrito.
+Ao instalar uma skill de documentos, a `blueprint` cria `blueprint-documentos.md`, que orienta o agente a usar essas pastas. Você pode editar esse arquivo: ele não é sobrescrito. No Claude Code, ele fica em `.claude/rules/`. Nos demais, fica em `.agents/`, e a `blueprint` acrescenta um aviso ao fim do `AGENTS.md` (`GEMINI.md` no Gemini CLI) apontando para ele.
 
 Os documentos que a `onp-spec-driven` cria para cada função grande continuam na pasta dela, porque ela depende deles ali.
 
@@ -64,12 +78,12 @@ Os documentos que a `onp-spec-driven` cria para cada função grande continuam n
 
 A `blueprint` conta quantos destes sinais o projeto tem e mostra a conta para você corrigir:
 
-1. Vai ser mantido e receber funções novas por meses.
+1. Continua em uso e ganha funções novas depois da primeira versão.
 2. Tem mais de um tipo de usuário, com permissões diferentes.
 3. Tem três ou mais partes principais.
 4. Depende de serviços externos, como pagamento ou WhatsApp.
-5. Um erro causa prejuízo sério.
-6. Mais de uma pessoa, ou vários agentes, vão programar.
+5. Uma falha causa prejuízo de dinheiro, de dados ou para o negócio, ou ele guarda dados sensíveis.
+6. Mais de uma pessoa mexe no código, ou vários agentes de IA trabalham nele ao mesmo tempo.
 
 Com 0 ou 1 sinal, o projeto é pequeno. Com 2 ou 3, médio. Com 4 ou mais, grande.
 
@@ -80,7 +94,7 @@ Com 0 ou 1 sinal, o projeto é pequeno. Com 2 ou 3, médio. Com 4 ou mais, grand
 - **Só o necessário:** partes não revisadas ou sem uso ficam de fora. Na `impeccable`, por exemplo, isso exclui a pasta que baixaria um programa pronto. Por isso, o modo ao vivo, as capturas de tela e o detector automático dela não funcionam.
 - **Nada é sobrescrito:** se uma skill escolhida já existe no projeto, a instalação para sem alterar nada.
 
-A revisão reduz o risco, mas não é garantia. As skills instaladas rodam com as mesmas permissões do Claude Code.
+A revisão reduz o risco, mas não é garantia. As skills instaladas rodam com as mesmas permissões do agente.
 
 ## Manter o catálogo
 
@@ -93,5 +107,7 @@ python3 .claude/skills/blueprint/scripts/blueprint.py listar
 python3 .claude/skills/blueprint/scripts/blueprint.py auditar create-adr
 python3 .claude/skills/blueprint/scripts/blueprint.py instalar create-adr
 ```
+
+Fora do Claude Code, troque `.claude` por `.agents` e informe o programa antes do comando, como em `blueprint.py --harness codex listar`. Os valores aceitos são `claude`, `codex`, `cursor`, `opencode`, `antigravity`, `gemini` e `outro`.
 
 Se houver alerta e você decidir aceitá-lo, acrescente `--aceitar-risco <skill>` ao comando `instalar`.

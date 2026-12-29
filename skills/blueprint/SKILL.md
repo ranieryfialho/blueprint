@@ -1,7 +1,6 @@
 ---
 name: blueprint
-description: Entrevista o usuário sobre o projeto e instala somente as skills adequadas, a partir de um catálogo revisado e travado por commit.
-disable-model-invocation: true
+description: Entrevista o usuário sobre o projeto e instala somente as skills adequadas, a partir de um catálogo revisado e travado por commit. Use só quando o usuário pedir o blueprint.
 ---
 
 # Blueprint
@@ -9,7 +8,8 @@ disable-model-invocation: true
 Descubra o que o projeto precisa, recomende poucas skills e instale só as aprovadas.
 Fale no idioma do usuário, em linguagem simples.
 
-`INSTALADOR` abaixo é `python3 <pasta desta skill>/scripts/blueprint.py`, rodado na raiz do projeto.
+`INSTALADOR` abaixo é `python3 <pasta desta skill>/scripts/blueprint.py --harness <harness>`, rodado na raiz do projeto.
+`<harness>` é o programa em que você está rodando: `claude`, `codex`, `cursor`, `opencode`, `antigravity`, `gemini` ou, em qualquer outro, `outro`. Se não tiver certeza, pergunte.
 
 ## 1. Olhar antes de perguntar
 
@@ -18,29 +18,39 @@ Não pergunte o que os arquivos já respondem.
 
 ## 2. Entrevistar
 
-Pergunte em rodadas curtas, com uma resposta recomendada em cada pergunta. Espere a resposta antes da próxima rodada.
-Pule o que já estiver claro. Cubra:
+Faça só perguntas de múltipla escolha, em rodadas de até 4. Espere a resposta antes da próxima rodada.
 
-- O que vai ser construído e para quem? É para um cliente, ou outra pessoa precisa aprovar?
-- É algo rápido ou vai crescer e ser mantido?
-- Quem usa, e o que cada tipo de usuário pode fazer?
-- Quais são as partes principais e os serviços externos?
-- Quem vai programar?
-- Tem telas?
-- Guarda dados pessoais, pagamentos ou login?
-- A arquitetura já está decidida?
-- Vai precisar de página de vendas, textos ou SEO?
+- Se houver uma ferramenta de perguntas com opções (no Claude Code, `AskUserQuestion`), use-a e respeite o limite de opções dela. Aceite sempre resposta livre. Sem a ferramenta, escreva as opções com letras e aceite respostas como "1b, 2a".
+- Pule o que os arquivos ou respostas anteriores já deixaram claro.
+- Mantenha o sentido das opções abaixo e troque os exemplos por outros do projeto. Ponha a recomendada primeiro, marcada como "(Recomendado)", só quando houver motivo no projeto. Em fatos que só o usuário sabe, não recomende.
+- Não explique como a resposta entra na conta do tamanho.
+
+A única pergunta aberta é **"O que você quer construir?"**, feita sozinha e só se os arquivos não disserem.
+
+| Pergunta | Opções |
+|---|---|
+| Para quem é? | Para mim, eu decido tudo · Para um cliente · Para uma empresa ou equipe, e outra pessoa aprova · Para o público, eu decido tudo |
+| Depois da primeira versão pronta, o que acontece? | Uso uma vez ou por pouco tempo · Continua em uso, só com correções · Continua em uso e ganha funções novas |
+| Quem vai usar? | Só eu · Várias pessoas, todas com o mesmo acesso · Tipos diferentes de usuário, com acessos diferentes |
+| Quais partes a primeira versão precisa ter? (várias) | De 2 a 4 partes prováveis para este projeto |
+| Depende de algum serviço externo? (várias) | Nenhum · Pagamento · WhatsApp, e-mail ou SMS · Outro sistema ou API |
+| O que ele vai guardar? (várias) | Nada sensível · Login e senhas · Dados pessoais · Pagamentos, saúde ou outro dado sensível |
+| Se ele falhar por um dia, o que acontece? | Quase nada · Atrapalha, mas dá para contornar · Causa prejuízo de dinheiro, de dados ou para o negócio |
+| Quem vai mexer no código? | Só eu, com um agente de IA por vez ou nenhum · Só eu, com vários agentes ao mesmo tempo · Mais de uma pessoa |
+| Tem telas? | Sim, site ou aplicativo · Não, é script, API ou automação |
+| Linguagem, banco de dados e hospedagem já estão decididos? | Sim · Em parte · Não |
+| Vai precisar de divulgação? (várias) | Não · Página de vendas · Textos de divulgação · Aparecer no Google |
 
 ## 3. Medir o tamanho
 
 Conte os sinais presentes, pelas respostas e pelos arquivos. O tamanho do cliente não conta.
 
-1. Vai ser mantido e receber funções novas por meses.
+1. Continua em uso e ganha funções novas depois da primeira versão.
 2. Tem mais de um tipo de usuário, com permissões diferentes.
 3. Tem três ou mais partes principais (por exemplo: agenda, cadastro e relatórios).
 4. Depende de serviços externos (por exemplo: pagamento, WhatsApp ou outro sistema).
-5. Um erro causa prejuízo sério: dinheiro, dados sensíveis ou operação do negócio.
-6. Mais de uma pessoa, ou vários agentes, vão programar.
+5. Uma falha causa prejuízo de dinheiro, de dados ou para o negócio, ou ele guarda pagamentos, saúde ou outro dado sensível.
+6. Mais de uma pessoa mexe no código, ou vários agentes trabalham nele ao mesmo tempo.
 
 | Sinais | Tamanho | `onp-spec-driven` |
 |---|---|---|
@@ -56,6 +66,7 @@ Conte os sinais presentes, pelas respostas e pelos arquivos. O tamanho do client
 
 Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálogo.
 
+- Só recomende skills com `disponivel: true`. As outras não têm versão para este harness: se uma delas seria recomendada, diga isso.
 - Entre skills que servem ao mesmo fim, prefira a de menor `prioridade` (1 vem primeiro).
 - Sempre recomende a `technical-design-doc-creator`, em qualquer tamanho e sem desaconselhar nem chamar de opcional. Em projeto pequeno, diga que o TDD será curto, de uma página. Só a retire se o usuário pedir.
 - Em projeto médio ou grande, sempre recomende também a `tlc-prd` e a `create-adr`, mesmo junto com a `onp-spec-driven`: elas documentam o projeto inteiro, e a `onp-spec-driven`, cada função grande.
@@ -67,9 +78,9 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 
 1. Rode `INSTALADOR auditar <skills>`.
 2. Mostre todo alerta médio ou maior, com a `nota` do catálogo. A nota é uma avaliação, não uma garantia.
-3. Peça confirmação da lista final e, separadamente, de cada skill com alerta.
+3. Peça confirmação da lista final e, separadamente, de cada skill com alerta, também em múltipla escolha. Aceitar um risco nunca vem marcado como recomendado.
 4. Rode `INSTALADOR instalar <skills>`. Acrescente `--aceitar-risco <skill>` somente para as que o usuário aceitou nesta conversa.
-5. Informe o que foi instalado e peça para reiniciar a sessão. Se o instalador criou regras em `.claude/rules/`, diga que os documentos irão para `docs/prds`, `docs/rfcs`, `docs/adrs` e `docs/tdds`.
+5. Informe o que foi instalado e peça para reiniciar a sessão. Se ele criou regras para documentos, diga que eles irão para `docs/prds`, `docs/rfcs`, `docs/adrs` e `docs/tdds`.
 
 ## Regras de segurança
 

@@ -14,7 +14,25 @@
       "usar_quando": "Projeto médio ou grande, com 2 sinais de tamanho ou mais: gera PRD, ADR, TDD, spec e tarefas com verificação por testes",
       "evitar_quando": "Projeto pequeno, com 0 ou 1 sinal. Já gerar um TDD não é motivo para deixá-la de fora", "conflita_com": [],
       "revisao": "completa",
-      "nota": "O código não acessa a internet. Ela executa os comandos definidos em onpspec.config.json, então não a use em um projeto clonado de quem você não confia. O comando executar abre outras sessões do Claude com edição automática, cria pastas ao lado do projeto e faz commits. O alerta crítico do Snyk trata do uso com o Cursor. O do Socket é uma falha de baixa gravidade em um trecho que não é usado."
+      "nota": "O código não acessa a internet. Ela executa os comandos definidos em onpspec.config.json, então não a use em um projeto clonado de quem você não confia. O comando executar abre outras sessões do agente com edição automática, cria pastas ao lado do projeto e faz commits. O alerta crítico do Snyk trata do uso com o Cursor. O do Socket é uma falha de baixa gravidade em um trecho que não é usado.",
+      "versoes": {
+        "codex": {
+          "caminho": "skills/onp-spec-driven-codex", "auditoria": "onp-spec-driven-codex",
+          "nota": "Só dois textos mudam em relação à versão do Claude Code; o código é idêntico. Esta versão ainda não tem auditoria no skills.sh. Ela executa os comandos definidos em onpspec.config.json, então não a use em um projeto clonado de quem você não confia. O comando executar abre outras sessões do Codex, que podem editar a pasta do projeto, e faz commits."
+        },
+        "cursor": {
+          "caminho": "skills/onp-spec-driven-cursor", "auditoria": "onp-spec-driven-cursor", "pasta": ".cursor",
+          "nota": "ATENÇÃO: no Cursor, o comando executar abre outras sessões com --force, que aprova comandos sozinho, sem perguntar, e a skill não avisa disso. É o motivo do alerta crítico do Snyk na versão principal. Prefira não usar o comando executar. Só dois textos mudam em relação à versão do Claude Code; o código é idêntico. Esta versão ainda não tem auditoria no skills.sh. Ela também executa os comandos definidos em onpspec.config.json, então não a use em um projeto clonado de quem você não confia."
+        },
+        "opencode": {
+          "caminho": "skills/onp-spec-driven-opencode", "auditoria": "onp-spec-driven-opencode", "pasta": ".opencode",
+          "nota": "Só dois textos mudam em relação à versão do Claude Code; o código é idêntico. Esta versão ainda não tem auditoria no skills.sh. Ela executa os comandos definidos em onpspec.config.json, então não a use em um projeto clonado de quem você não confia. O comando executar abre outras sessões do OpenCode e faz commits."
+        },
+        "antigravity": {
+          "caminho": "skills/onp-spec-driven-antigravity", "auditoria": "onp-spec-driven-antigravity",
+          "nota": "Só dois textos mudam em relação à versão do Claude Code; o código é idêntico. Esta versão ainda não tem auditoria no skills.sh. Ela executa os comandos definidos em onpspec.config.json, então não a use em um projeto clonado de quem você não confia. O comando executar abre outras sessões do Antigravity e faz commits."
+        }
+      }
     },
     "tlc-prd": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
@@ -54,6 +72,7 @@
       "usar_quando": "O projeto tem telas: é o padrão para interface",
       "evitar_quando": "Não há interface", "conflita_com": [],
       "ignorar": ["scripts"],
+      "versoes": {"outro": {"caminho": ".agents/skills/impeccable", "ignorar": ["scripts", "agents"]}},
       "revisao": "completa",
       "nota": "A pasta scripts não é instalada: ela baixaria um programa pronto do GitHub, que não foi revisado. Ficam as orientações de design. O modo ao vivo, as capturas de tela e o detector automático não funcionam. Os alertas do Socket e do Snyk avaliam a skill inteira, com essa pasta."
     },
