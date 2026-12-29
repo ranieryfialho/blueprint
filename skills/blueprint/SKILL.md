@@ -57,7 +57,7 @@ Conte os sinais presentes, pelas respostas e pelos arquivos. O tamanho do client
 Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálogo.
 
 - Entre skills que servem ao mesmo fim, prefira a de menor `prioridade` (1 vem primeiro).
-- Sempre recomende a `technical-design-doc-creator`. O usuário pode recusar.
+- Sempre recomende a `technical-design-doc-creator`, em qualquer tamanho e sem desaconselhar nem chamar de opcional. Em projeto pequeno, diga que o TDD será curto, de uma página. Só a retire se o usuário pedir.
 - Em projeto médio ou grande, sempre recomende também a `tlc-prd` e a `create-adr`, mesmo junto com a `onp-spec-driven`: elas documentam o projeto inteiro, e a `onp-spec-driven`, cada função grande.
 - Se o projeto é para um cliente, ou outra pessoa precisa aprovar o que será feito, recomende a `tlc-prd` em qualquer tamanho, para combinar o que está incluído.
 - Nas demais, recomende o mínimo.
