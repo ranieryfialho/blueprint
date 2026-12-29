@@ -58,7 +58,7 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 
 - Entre skills que servem ao mesmo fim, prefira a de menor `prioridade` (1 vem primeiro).
 - Sempre recomende a `technical-design-doc-creator`. O usuário pode recusar.
-- Em projeto médio ou grande, sempre recomende também a `create-adr`, mesmo junto com a `onp-spec-driven`.
+- Em projeto médio ou grande, sempre recomende também a `tlc-prd` e a `create-adr`, mesmo junto com a `onp-spec-driven`: elas documentam o projeto inteiro, e a `onp-spec-driven`, cada função grande.
 - Nas demais, recomende o mínimo.
 - Mostre uma tabela com skill e motivo, ligado ao que o usuário respondeu. Diga também o que ficou de fora, se for relevante.
 
@@ -68,7 +68,7 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 2. Mostre todo alerta médio ou maior, com a `nota` do catálogo. A nota é uma avaliação, não uma garantia.
 3. Peça confirmação da lista final e, separadamente, de cada skill com alerta.
 4. Rode `INSTALADOR instalar <skills>`. Acrescente `--aceitar-risco <skill>` somente para as que o usuário aceitou nesta conversa.
-5. Informe o que foi instalado e peça para reiniciar a sessão.
+5. Informe o que foi instalado e peça para reiniciar a sessão. Se o instalador criou regras em `.claude/rules/`, diga que os documentos irão para `docs/prds`, `docs/rfcs`, `docs/adrs` e `docs/tdds`.
 
 ## Regras de segurança
 

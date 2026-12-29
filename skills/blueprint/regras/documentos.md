@@ -1,0 +1,17 @@
+# Documentos do projeto
+
+Salve cada documento na pasta indicada, a partir da raiz do projeto. Esta regra vale no lugar do local padrão de cada skill. Crie a pasta se ela não existir.
+
+| Documento | Pasta | Skill |
+|---|---|---|
+| PRD | `docs/prds/` | `tlc-prd` |
+| RFC | `docs/rfcs/` | `create-rfc` |
+| ADR | `docs/adrs/` | `create-adr` |
+| TDD | `docs/tdds/` | `technical-design-doc-creator` |
+
+- Nome do arquivo: `NNN-titulo-curto.md`, com o próximo número livre da pasta, começando em `001`.
+- Grave o documento como arquivo, mesmo que a skill só o mostre na conversa ou ofereça publicar em outro lugar.
+- Ordem, quando houver mais de um: PRD (o que e por quê), RFC (comparar caminhos), ADR (decisão tomada), TDD (como construir). Faça só os necessários e ligue cada um aos anteriores.
+- Não altere a decisão de um ADR aceito. Se ela mudar, crie um novo e marque no antigo qual o substitui.
+- Essas pastas são para documentos do projeto inteiro. Os arquivos que a `onp-spec-driven` cria para cada função (`prd.md`, `adr.md`, `design.md` e outros) ficam na pasta dela: ela os exige e bloqueia a execução se faltarem. Neles, cite os documentos do projeto em vez de copiar o conteúdo.
+- Não mova documentos que já existam em outro lugar sem perguntar.

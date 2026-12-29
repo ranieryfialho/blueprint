@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 
 CATALOGO = Path(__file__).resolve().parent.parent / "catalogo.json"
+REGRAS = CATALOGO.parent / "regras"
 AUDITORIA = "https://www.skills.sh/tele/audit"
 AUDITORES = ("ath", "socket", "snyk")
 RISCO_OK = {"safe", "low"}
@@ -34,6 +35,8 @@ def carregar():
             raise Erro(f"{nome}: repositório inválido")
         if Path(s["caminho"]).is_absolute() or ".." in Path(s["caminho"]).parts:
             raise Erro(f"{nome}: caminho inválido")
+        if "regras" in s and not (REGRAS / Path(s["regras"]).name).is_file():
+            raise Erro(f"{nome}: arquivo de regras não encontrado")
         for padrao in s.get("ignorar", []):
             if not padrao or Path(padrao).is_absolute() or ".." in Path(padrao).parts:
                 raise Erro(f"{nome}: padrão inválido em ignorar: {padrao!r}")
@@ -172,6 +175,15 @@ def cmd_instalar(skills, args):
             }
             gravar_json(lock_arq, lock)
             print(f"[OK] {nome} @ {s['commit'][:12]}")
+
+    for regra in sorted({Path(skills[n]["regras"]).name for n in nomes if "regras" in skills[n]}):
+        destino = base / "rules" / f"blueprint-{regra}"
+        if destino.exists():
+            print(f"[MANTIDO] {destino.relative_to(Path.cwd())} já existia")
+            continue
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(REGRAS / regra, destino)
+        print(f"[OK] regras em {destino.relative_to(Path.cwd())}")
     print("Reinicie a sessão do Claude Code para carregar as skills.")
     return 0
 

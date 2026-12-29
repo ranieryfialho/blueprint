@@ -33,6 +33,7 @@ As skills vão para `.claude/skills/`. O arquivo `.claude/blueprint-lock.json` r
 | Skill | Quando é recomendada | Origem |
 |---|---|---|
 | `technical-design-doc-creator` | Sempre: escreve o documento técnico (TDD) | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
+| `tlc-prd` | Sempre em projeto médio ou grande; no pequeno, quando o problema ou o público não está claro | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `grilling` | Há decisões em aberto e vale questionar o plano | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | `onp-spec-driven` | Projeto médio ou grande | [onovoprogramador/onp-spec-driven](https://github.com/onovoprogramador/onp-spec-driven) |
 | `create-rfc` | Há mais de um caminho técnico e falta decidir | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
@@ -45,6 +46,19 @@ As skills vão para `.claude/skills/`. O arquivo `.claude/blueprint-lock.json` r
 | `cro` | Uma página ou formulário precisa converter mais | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) |
 
 Os cuidados de cada skill estão no campo `nota` do [catálogo](skills/blueprint/catalogo.json).
+
+### Onde ficam os documentos
+
+| Documento | Pasta |
+|---|---|
+| PRD: o que construir e por quê | `docs/prds/` |
+| RFC: comparação de caminhos | `docs/rfcs/` |
+| ADR: decisão tomada | `docs/adrs/` |
+| TDD: como construir | `docs/tdds/` |
+
+Ao instalar uma skill de documentos, a `blueprint` cria `.claude/rules/blueprint-documentos.md`, que orienta o Claude a usar essas pastas. Você pode editar esse arquivo: ele não é sobrescrito.
+
+Os documentos que a `onp-spec-driven` cria para cada função grande continuam na pasta dela, porque ela depende deles ali.
 
 ### Tamanho do projeto
 
