@@ -11,8 +11,8 @@
     "onp-spec-driven": {
       "repo": "onovoprogramador/onp-spec-driven", "commit": "89320c05651af2250f2a87c7acd842115793d643",
       "caminho": "skills/onp-spec-driven", "prioridade": 1,
-      "usar_quando": "Projeto médio ou grande, que vai crescer: gera PRD, ADR, TDD, spec e tarefas com verificação por testes",
-      "evitar_quando": "Script, protótipo ou ajuste rápido", "conflita_com": [],
+      "usar_quando": "Projeto médio ou grande, com 2 sinais de tamanho ou mais: gera PRD, ADR, TDD, spec e tarefas com verificação por testes",
+      "evitar_quando": "Projeto pequeno, com 0 ou 1 sinal. Já gerar um TDD não é motivo para deixá-la de fora", "conflita_com": [],
       "revisao": "completa",
       "nota": "O código não acessa a internet. Ela executa os comandos definidos em onpspec.config.json, então não a use em um projeto clonado de quem você não confia. O comando executar abre outras sessões do Claude com edição automática, cria pastas ao lado do projeto e faz commits. O alerta crítico do Snyk trata do uso com o Cursor. O do Socket é uma falha de baixa gravidade em um trecho que não é usado."
     },

@@ -23,12 +23,36 @@ Pule o que já estiver claro. Cubra:
 
 - O que vai ser construído e para quem?
 - É algo rápido ou vai crescer e ser mantido?
+- Quem usa, e o que cada tipo de usuário pode fazer?
+- Quais são as partes principais e os serviços externos?
+- Quem vai programar?
 - Tem telas?
 - Guarda dados pessoais, pagamentos ou login?
 - A arquitetura já está decidida?
 - Vai precisar de página de vendas, textos ou SEO?
 
-## 3. Recomendar
+## 3. Medir o tamanho
+
+Conte os sinais presentes, pelas respostas e pelos arquivos. O tamanho do cliente não conta.
+
+1. Vai ser mantido e receber funções novas por meses.
+2. Tem mais de um tipo de usuário, com permissões diferentes.
+3. Tem três ou mais partes principais (por exemplo: agenda, cadastro e relatórios).
+4. Depende de serviços externos (por exemplo: pagamento, WhatsApp ou outro sistema).
+5. Um erro causa prejuízo sério: dinheiro, dados sensíveis ou operação do negócio.
+6. Mais de uma pessoa, ou vários agentes, vão programar.
+
+| Sinais | Tamanho | `onp-spec-driven` |
+|---|---|---|
+| 0 ou 1 | Pequeno | Não recomende |
+| 2 ou 3 | Médio | Recomende |
+| 4 ou mais | Grande | Recomende com ênfase |
+
+- Só conte o que foi dito ou está nos arquivos. Se um sinal incerto puder mudar o tamanho, pergunte.
+- Use esta conta sempre que o catálogo falar em projeto pequeno, médio ou grande.
+- Mostre a conta junto com a recomendação, como "médio: 3 de 6 sinais", dizendo quais. Se o usuário corrigir um sinal, refaça a conta e a lista.
+
+## 4. Recomendar
 
 Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálogo.
 
@@ -37,7 +61,7 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 - Nas demais, recomende o mínimo.
 - Mostre uma tabela com skill e motivo, ligado ao que o usuário respondeu. Diga também o que ficou de fora, se for relevante.
 
-## 4. Auditar e instalar
+## 5. Auditar e instalar
 
 1. Rode `INSTALADOR auditar <skills>`.
 2. Mostre todo alerta médio ou maior, com a `nota` do catálogo. A nota é uma avaliação, não uma garantia.

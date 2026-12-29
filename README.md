@@ -34,7 +34,7 @@ As skills vão para `.claude/skills/`. O arquivo `.claude/blueprint-lock.json` r
 |---|---|---|
 | `technical-design-doc-creator` | Sempre: escreve o documento técnico (TDD) | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `grilling` | Há decisões em aberto e vale questionar o plano | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| `onp-spec-driven` | Projeto médio ou grande, que vai crescer | [onovoprogramador/onp-spec-driven](https://github.com/onovoprogramador/onp-spec-driven) |
+| `onp-spec-driven` | Projeto médio ou grande | [onovoprogramador/onp-spec-driven](https://github.com/onovoprogramador/onp-spec-driven) |
 | `create-rfc` | Há mais de um caminho técnico e falta decidir | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `create-adr` | Uma decisão de arquitetura precisa ficar registrada | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `impeccable` | O projeto tem telas | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
@@ -45,6 +45,19 @@ As skills vão para `.claude/skills/`. O arquivo `.claude/blueprint-lock.json` r
 | `cro` | Uma página ou formulário precisa converter mais | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) |
 
 Os cuidados de cada skill estão no campo `nota` do [catálogo](skills/blueprint/catalogo.json).
+
+### Tamanho do projeto
+
+A `blueprint` conta quantos destes sinais o projeto tem e mostra a conta para você corrigir:
+
+1. Vai ser mantido e receber funções novas por meses.
+2. Tem mais de um tipo de usuário, com permissões diferentes.
+3. Tem três ou mais partes principais.
+4. Depende de serviços externos, como pagamento ou WhatsApp.
+5. Um erro causa prejuízo sério.
+6. Mais de uma pessoa, ou vários agentes, vão programar.
+
+Com 0 ou 1 sinal, o projeto é pequeno. Com 2 ou 3, médio. Com 4 ou mais, grande.
 
 ## Segurança
 
