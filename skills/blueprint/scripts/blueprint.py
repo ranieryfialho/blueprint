@@ -21,11 +21,21 @@ RISCO_OK = {"safe", "low"}
 
 # Os demais harnesses leem .agents/skills. "outro" vale para qualquer um fora da lista.
 HARNESSES = ("claude", "codex", "cursor", "opencode", "antigravity", "gemini", "outro")
-MARCA = "<!-- blueprint-documentos -->"
+AREAS = {"software", "cientifico"}
+
+# Quando o agente deve ler cada arquivo de regras, nos harnesses que não as carregam sozinhos.
+AVISOS = {
+    "documentos.md": "Antes de criar ou alterar PRD, RFC, ADR ou TDD, leia e siga",
+    "cientifico.md": "Antes de pesquisar, escrever, citar ou analisar dados para o trabalho científico, leia e siga",
+}
 
 
 class Erro(Exception):
     pass
+
+
+def caminho_interno(texto):
+    return bool(texto) and not Path(texto).is_absolute() and ".." not in Path(texto).parts
 
 
 def descobrir_harness(informado):
@@ -54,13 +64,16 @@ def carregar(harness):
             raise Erro(f"{nome}: o commit precisa ser um SHA completo")
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", s["repo"]):
             raise Erro(f"{nome}: repositório inválido")
-        if Path(s["caminho"]).is_absolute() or ".." in Path(s["caminho"]).parts:
+        if not s["area"] or not set(s["area"]) <= AREAS:
+            raise Erro(f"{nome}: área inválida")
+        if not caminho_interno(s["caminho"]):
             raise Erro(f"{nome}: caminho inválido")
-        if "regras" in s and not (REGRAS / Path(s["regras"]).name).is_file():
+        if "regras" in s and (s["regras"] not in AVISOS or not (REGRAS / s["regras"]).is_file()):
             raise Erro(f"{nome}: arquivo de regras não encontrado")
-        for padrao in s.get("ignorar", []):
-            if not padrao or Path(padrao).is_absolute() or ".." in Path(padrao).parts:
-                raise Erro(f"{nome}: padrão inválido em ignorar: {padrao!r}")
+        for campo in ("ignorar", "extras"):
+            for item in s.get(campo, []):
+                if not caminho_interno(item):
+                    raise Erro(f"{nome}: caminho inválido em {campo}: {item!r}")
     return skills
 
 
@@ -117,6 +130,20 @@ def remover_ignorados(nome, origem, padroes):
             shutil.rmtree(p) if p.is_dir() else p.unlink()
 
 
+def copiar_extras(nome, repo, origem, extras):
+    """Junta à skill os arquivos que ela usa e que ficam em outra parte do repositório."""
+    for extra in extras:
+        fonte, alvo = repo / extra, origem / extra
+        if not fonte.exists():
+            raise Erro(f"{nome}: extra não encontrado: {extra}")
+        if any(p.is_symlink() for p in [fonte, *fonte.parents, *fonte.rglob("*")] if p.is_relative_to(repo)):
+            raise Erro(f"{nome}: extra contém links simbólicos: {extra}")
+        if alvo.exists():
+            raise Erro(f"{nome}: extra já existe na skill: {extra}")
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(fonte, alvo) if fonte.is_dir() else shutil.copyfile(fonte, alvo)
+
+
 def ler_json(caminho):
     if not caminho.exists():
         return {}
@@ -152,11 +179,12 @@ def instalar_regra(regra, harness):
         return
     instrucoes = Path("GEMINI.md" if harness == "gemini" else "AGENTS.md")
     atual = instrucoes.read_text(encoding="utf-8") if instrucoes.exists() else ""
-    if MARCA in atual:
+    marca = f"<!-- blueprint-{Path(regra).stem} -->"
+    if marca in atual:
         return
     espaco = "" if not atual else "\n" if atual.endswith("\n") else "\n\n"
     with instrucoes.open("a", encoding="utf-8") as f:
-        f.write(f"{espaco}{MARCA}\nAntes de criar ou alterar PRD, RFC, ADR ou TDD, leia e siga `{arq.as_posix()}`.\n")
+        f.write(f"{espaco}{marca}\n{AVISOS[regra]} `{arq.as_posix()}`.\n")
     print(f"[OK] aviso acrescentado ao fim de {instrucoes}")
 
 
@@ -213,6 +241,7 @@ def cmd_instalar(skills, args):
             if any(p.is_symlink() for p in [origem, *origem.rglob("*")]):
                 raise Erro(f"{nome}: contém links simbólicos")
             remover_ignorados(nome, origem, s.get("ignorar", []))
+            copiar_extras(nome, repos[chave], origem, s.get("extras", []))
 
         # Só altera o projeto depois que tudo foi baixado e conferido.
         for nome in nomes:
@@ -220,12 +249,13 @@ def cmd_instalar(skills, args):
             shutil.copytree(repos[(s["repo"], s["commit"])] / s["caminho"], destino(s, nome))
             lock[nome] = {
                 "repo": s["repo"], "commit": s["commit"], "caminho": s["caminho"],
-                "ignorados": s.get("ignorar", []), "alertas_aceitos": alertas[nome],
+                "ignorados": s.get("ignorar", []), "extras": s.get("extras", []),
+                "alertas_aceitos": alertas[nome],
             }
             gravar_json(lock_arq, lock)
             print(f"[OK] {nome} @ {s['commit'][:12]}")
 
-    for regra in sorted({Path(skills[n]["regras"]).name for n in nomes if "regras" in skills[n]}):
+    for regra in sorted({skills[n]["regras"] for n in nomes if "regras" in skills[n]}):
         instalar_regra(regra, args.harness)
     print("Reinicie a sessão para carregar as skills.")
     return 0

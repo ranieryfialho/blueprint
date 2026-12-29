@@ -3,14 +3,14 @@
   "skills": {
     "grilling": {
       "repo": "mattpocock/skills", "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "caminho": "skills/productivity/grilling", "prioridade": 1,
-      "usar_quando": "Há decisões em aberto e vale questionar o plano antes de construir",
+      "caminho": "skills/productivity/grilling", "prioridade": 1, "area": ["software", "cientifico"],
+      "usar_quando": "Há decisões em aberto e vale questionar o plano antes de construir ou de escrever. Também serve para treinar a defesa de um trabalho",
       "evitar_quando": "Tarefa pequena e já definida", "conflita_com": [],
-      "revisao": "completa", "nota": "Só texto, sem código."
+      "revisao": "completa", "nota": "Só texto, sem código. O alerta médio do Snyk é porque ela manda o agente procurar fatos no projeto, onde pode haver texto de terceiros."
     },
     "onp-spec-driven": {
       "repo": "onovoprogramador/onp-spec-driven", "commit": "89320c05651af2250f2a87c7acd842115793d643",
-      "caminho": "skills/onp-spec-driven", "prioridade": 1,
+      "caminho": "skills/onp-spec-driven", "prioridade": 1, "area": ["software"],
       "usar_quando": "Projeto médio ou grande, com 2 sinais de tamanho ou mais: gera PRD, ADR, TDD, spec e tarefas com verificação por testes",
       "evitar_quando": "Projeto pequeno, com 0 ou 1 sinal. Já gerar um TDD não é motivo para deixá-la de fora", "conflita_com": [],
       "revisao": "completa",
@@ -36,7 +36,7 @@
     },
     "tlc-prd": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
-      "caminho": "packages/skills-catalog/skills/(development)/tlc-prd", "prioridade": 1,
+      "caminho": "packages/skills-catalog/skills/(development)/tlc-prd", "prioridade": 1, "area": ["software"],
       "usar_quando": "Sempre em projeto médio ou grande: PRD do projeto inteiro, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando é para um cliente ou outra pessoa precisa aprovar, ou quando o problema ou o público não está claro",
       "evitar_quando": "Projeto pequeno, sem cliente ou aprovador, com problema e público já claros", "conflita_com": [],
       "regras": "documentos.md",
@@ -44,7 +44,7 @@
     },
     "create-rfc": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
-      "caminho": "packages/skills-catalog/skills/(creation)/create-rfc", "prioridade": 1,
+      "caminho": "packages/skills-catalog/skills/(creation)/create-rfc", "prioridade": 1, "area": ["software"],
       "usar_quando": "Há mais de um caminho técnico e falta decidir",
       "evitar_quando": "A arquitetura já está decidida", "conflita_com": [],
       "regras": "documentos.md",
@@ -52,7 +52,7 @@
     },
     "create-adr": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
-      "caminho": "packages/skills-catalog/skills/(creation)/create-adr", "prioridade": 1,
+      "caminho": "packages/skills-catalog/skills/(creation)/create-adr", "prioridade": 1, "area": ["software"],
       "usar_quando": "Sempre em projeto médio ou grande, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando uma decisão de arquitetura precisa ficar registrada",
       "evitar_quando": "Projeto pequeno sem decisão de arquitetura a registrar", "conflita_com": [],
       "regras": "documentos.md",
@@ -60,7 +60,7 @@
     },
     "technical-design-doc-creator": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
-      "caminho": "packages/skills-catalog/skills/(creation)/create-technical-design-doc", "prioridade": 1,
+      "caminho": "packages/skills-catalog/skills/(creation)/create-technical-design-doc", "prioridade": 1, "area": ["software"],
       "usar_quando": "Sempre, em qualquer tamanho: é a skill padrão para escrever o TDD, inclusive junto com a onp-spec-driven. Em projeto pequeno, o TDD é curto, de uma página",
       "evitar_quando": "Só se o usuário pedir para tirar", "conflita_com": [],
       "regras": "documentos.md",
@@ -68,7 +68,7 @@
     },
     "impeccable": {
       "repo": "pbakaus/impeccable", "commit": "64226fb4a133cf6417b60fba6d69988aa6df2570",
-      "caminho": ".claude/skills/impeccable", "prioridade": 1,
+      "caminho": ".claude/skills/impeccable", "prioridade": 1, "area": ["software"],
       "usar_quando": "O projeto tem telas: é o padrão para interface",
       "evitar_quando": "Não há interface", "conflita_com": [],
       "ignorar": ["scripts"],
@@ -78,14 +78,14 @@
     },
     "ponytail": {
       "repo": "DietrichGebert/ponytail", "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
-      "caminho": "skills/ponytail", "prioridade": 2,
-      "usar_quando": "Projeto pequeno ou médio em que se quer o código mais simples possível",
-      "evitar_quando": "Só há documentos a produzir", "conflita_com": [],
+      "caminho": "skills/ponytail", "prioridade": 1, "area": ["software"],
+      "usar_quando": "Sempre, em qualquer tamanho: mantém o código o mais simples possível",
+      "evitar_quando": "Só se o usuário pedir para tirar", "conflita_com": [],
       "revisao": "completa", "nota": "Só texto, sem código."
     },
     "security-audit": {
       "repo": "cloudflare/security-audit-skill", "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
-      "caminho": "skills/security-audit", "prioridade": 2,
+      "caminho": "skills/security-audit", "prioridade": 2, "area": ["software"],
       "usar_quando": "Há login, dados pessoais, pagamentos ou exposição à internet",
       "evitar_quando": "Script local sem dados sensíveis", "conflita_com": [],
       "ignorar": ["delegate", "examples", "diff-review/examples", "unit-review/examples", "**/*.test.cjs"],
@@ -94,24 +94,92 @@
     },
     "copywriting": {
       "repo": "coreyhaines31/marketingskills", "commit": "d3b099b796bec74814e87504fb1ed5bd3bb7f186",
-      "caminho": "skills/copywriting", "prioridade": 2,
+      "caminho": "skills/copywriting", "prioridade": 2, "area": ["software"],
       "usar_quando": "Há página de vendas ou textos de divulgação",
       "evitar_quando": "Sistema interno", "conflita_com": [],
       "revisao": "completa", "nota": "Só texto, sem código."
     },
     "seo-audit": {
       "repo": "coreyhaines31/marketingskills", "commit": "d3b099b796bec74814e87504fb1ed5bd3bb7f186",
-      "caminho": "skills/seo-audit", "prioridade": 2,
+      "caminho": "skills/seo-audit", "prioridade": 2, "area": ["software"],
       "usar_quando": "O site precisa ser encontrado em buscadores",
       "evitar_quando": "Sistema fechado por login", "conflita_com": [],
       "revisao": "completa", "nota": "Só texto. Lê páginas da internet e sugere ferramentas externas, como o Lighthouse via npx sem versão travada."
     },
     "cro": {
       "repo": "coreyhaines31/marketingskills", "commit": "d3b099b796bec74814e87504fb1ed5bd3bb7f186",
-      "caminho": "skills/cro", "prioridade": 2,
+      "caminho": "skills/cro", "prioridade": 2, "area": ["software"],
       "usar_quando": "Uma página ou formulário precisa converter mais visitantes",
       "evitar_quando": "Ainda não há página no ar ou planejada", "conflita_com": [],
       "revisao": "completa", "nota": "Tem um script que conta palavras, sem acesso à internet."
+    },
+    "abnt-formatacao": {
+      "repo": "kayquer/citacoes-abnt-skill", "commit": "faeca48854f48a32e81e9b92510362bd90e28314",
+      "caminho": "skills/abnt-formatacao", "prioridade": 1, "area": ["cientifico"],
+      "usar_quando": "Sempre que a norma for ABNT: capa, estrutura, citações e referências, com perfis de 50 instituições",
+      "evitar_quando": "A norma não é ABNT", "conflita_com": [],
+      "regras": "cientifico.md",
+      "extras": ["scripts", "data/instituicoes.json"],
+      "revisao": "completa",
+      "nota": "Os scripts criam o modelo em Word e conferem a formatação. Os textos resumem guias públicos de bibliotecas, porque as normas da ABNT são pagas: confira com o manual da instituição. O alerta médio do Snyk é porque ela lê documentos e páginas de terceiros. O autor é pouco conhecido (3 estrelas no GitHub na revisão), então a confiança vem da leitura do código, não da comunidade."
+    },
+    "checador-citacoes": {
+      "repo": "kayquer/citacoes-abnt-skill", "commit": "faeca48854f48a32e81e9b92510362bd90e28314",
+      "caminho": "skills/checador-citacoes", "prioridade": 1, "area": ["cientifico"],
+      "usar_quando": "Sempre: confere se cada referência existe e se citações e lista combinam",
+      "evitar_quando": "Só se o usuário pedir para tirar", "conflita_com": [],
+      "regras": "cientifico.md",
+      "extras": ["scripts", "data/instituicoes.json"],
+      "revisao": "completa",
+      "nota": "Ainda não tem auditoria no skills.sh. Os scripts enviam título, autor e identificadores das referências a Crossref, OpenAlex, Semantic Scholar, Open Library e Google Books e abrem os links citados. O texto do trabalho não é enviado. Guarda as respostas em ~/.cache/citacoes-abnt. O autor é pouco conhecido (3 estrelas no GitHub na revisão), então a confiança vem da leitura do código, não da comunidade."
+    },
+    "biblioteca-citacoes": {
+      "repo": "kayquer/citacoes-abnt-skill", "commit": "faeca48854f48a32e81e9b92510362bd90e28314",
+      "caminho": "skills/biblioteca-citacoes", "prioridade": 2, "area": ["cientifico"],
+      "usar_quando": "Há muitas referências para organizar: dissertação, tese, revisão de literatura ou lista vinda do Zotero, BibTeX ou RIS",
+      "evitar_quando": "Trabalho curto, com poucas referências", "conflita_com": [],
+      "regras": "cientifico.md",
+      "extras": ["scripts", "data/instituicoes.json"],
+      "revisao": "completa",
+      "nota": "Ainda não tem auditoria no skills.sh. Busca os dados de cada obra pelas mesmas bases públicas da checador-citacoes e guarda tudo em biblioteca.json, no projeto. O autor é pouco conhecido (3 estrelas no GitHub na revisão), então a confiança vem da leitura do código, não da comunidade."
+    },
+    "literature-review": {
+      "repo": "K-Dense-AI/scientific-agent-skills", "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+      "caminho": "skills/literature-review", "prioridade": 1, "area": ["cientifico"],
+      "usar_quando": "Haverá revisão de literatura: planejar a busca, registrar o que entrou e o que saiu, sintetizar por tema",
+      "evitar_quando": "As fontes já estão definidas e lidas", "conflita_com": [],
+      "regras": "cientifico.md",
+      "ignorar": ["scripts/generate_*"],
+      "revisao": "completa",
+      "nota": "Os scripts que geram imagens por IA paga e PDF não são instalados: são o motivo do alerta alto do Snyk, que avalia a skill inteira. Ela ainda sugere um serviço externo pago de busca, que a regra instalada junto proíbe sem autorização."
+    },
+    "scientific-critical-thinking": {
+      "repo": "K-Dense-AI/scientific-agent-skills", "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+      "caminho": "skills/scientific-critical-thinking", "prioridade": 1, "area": ["cientifico"],
+      "usar_quando": "Definir o método, avaliar a qualidade dos estudos lidos ou preparar a defesa",
+      "evitar_quando": "Só falta formatar o trabalho", "conflita_com": [],
+      "regras": "cientifico.md",
+      "revisao": "completa",
+      "nota": "Só texto, sem código. O alerta médio do Snyk é porque ela lê artigos de terceiros."
+    },
+    "statistical-analysis": {
+      "repo": "K-Dense-AI/scientific-agent-skills", "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+      "caminho": "skills/statistical-analysis", "prioridade": 1, "area": ["cientifico"],
+      "usar_quando": "Pesquisa quantitativa ou mista: calcular o tamanho da amostra e planejar a análise no projeto, e depois analisar os dados",
+      "evitar_quando": "Pesquisa só qualitativa ou só bibliográfica", "conflita_com": [],
+      "regras": "cientifico.md",
+      "revisao": "completa",
+      "nota": "O script calcula tudo no computador, sem internet. Ela instala pacotes de Python, como pandas e scipy, em um ambiente separado. O relatório segue o estilo APA: adapte à norma do trabalho."
+    },
+    "scientific-writing": {
+      "repo": "K-Dense-AI/scientific-agent-skills", "commit": "157fc7be3a4b6784821be0b58fa19d69b26990e0",
+      "caminho": "skills/scientific-writing", "prioridade": 2, "area": ["cientifico"],
+      "usar_quando": "Escrever ou revisar o texto, principalmente artigo para revista",
+      "evitar_quando": "A instituição não permite IA na escrita, ou a escrita ainda não começou", "conflita_com": [],
+      "regras": "cientifico.md",
+      "ignorar": ["scripts", "assets/*.json", "assets/*.csv", "references/source_ledger.md", "references/cli_reference.md"],
+      "revisao": "completa",
+      "nota": "Só a orientação em texto é instalada. Ficam de fora os scripts de controle, que não são necessários, e os 2 arquivos marcados como críticos pelo Agent Trust Hub. Esse alerta aponta o endereço do site oficial da rede EQUATOR, que reúne guias para relatar pesquisas, e parece falso positivo."
     }
   }
 }

@@ -1,6 +1,6 @@
 # Blueprint
 
-Skill para agentes de programação (Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e outros) que prepara um projeto novo: ela faz uma entrevista rápida, recomenda as skills adequadas e instala somente as que você aprovar.
+Skill para agentes de programação (Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e outros) que prepara um projeto novo, de software ou científico (TCC, mestrado, doutorado, artigo): ela faz uma entrevista rápida, recomenda as skills adequadas e instala somente as que você aprovar.
 
 As recomendações saem de um catálogo pequeno. Cada skill dele foi lida antes de entrar e está travada em um commit específico.
 
@@ -44,8 +44,13 @@ No Claude Code, as skills vão para `.claude/skills/`. Nos demais, para `.agents
 
 ## Catálogo
 
+A primeira pergunta é o tipo do projeto. Cada tipo tem perguntas e skills próprias. Um trabalho científico que inclui construir um sistema usa os dois.
+
+### Software
+
 | Skill | Quando é recomendada | Origem |
 |---|---|---|
+| `ponytail` | Sempre: mantém o código o mais simples possível | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 | `technical-design-doc-creator` | Sempre: escreve o documento técnico (TDD), com uma página em projeto pequeno | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `tlc-prd` | Sempre em projeto médio ou grande; no pequeno, quando é para um cliente ou outra pessoa precisa aprovar, ou quando o problema ou o público não está claro | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `grilling` | Há decisões em aberto e vale questionar o plano | [mattpocock/skills](https://github.com/mattpocock/skills) |
@@ -53,11 +58,34 @@ No Claude Code, as skills vão para `.claude/skills/`. Nos demais, para `.agents
 | `create-rfc` | Há mais de um caminho técnico e falta decidir | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `create-adr` | Sempre em projeto médio ou grande; no pequeno, quando há decisão de arquitetura a registrar | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `impeccable` | O projeto tem telas | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
-| `ponytail` | Projeto pequeno ou médio, com o código mais simples possível | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 | `security-audit` | Há login, dados pessoais, pagamentos ou exposição à internet | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) |
 | `copywriting` | Há página de vendas ou textos de divulgação | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) |
 | `seo-audit` | O site precisa ser encontrado em buscadores | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) |
 | `cro` | Uma página ou formulário precisa converter mais | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) |
+
+### Trabalho científico
+
+| Skill | Quando é recomendada | Origem |
+|---|---|---|
+| `checador-citacoes` | Sempre: confere se cada referência existe e se citações e lista combinam | [kayquer/citacoes-abnt-skill](https://github.com/kayquer/citacoes-abnt-skill) |
+| `abnt-formatacao` | Sempre que a norma for ABNT: estrutura, citações, referências e modelo em Word, com perfis de 50 instituições | [kayquer/citacoes-abnt-skill](https://github.com/kayquer/citacoes-abnt-skill) |
+| `biblioteca-citacoes` | Há muitas referências para organizar | [kayquer/citacoes-abnt-skill](https://github.com/kayquer/citacoes-abnt-skill) |
+| `literature-review` | Haverá revisão de literatura | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) |
+| `scientific-critical-thinking` | Definir o método, avaliar estudos ou preparar a defesa | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) |
+| `statistical-analysis` | Pesquisa quantitativa ou mista, do tamanho da amostra à análise | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) |
+| `scientific-writing` | Escrever ou revisar o texto, se a instituição permitir IA nisso | [K-Dense-AI/scientific-agent-skills](https://github.com/K-Dense-AI/scientific-agent-skills) |
+| `grilling` | Há decisões em aberto, ou para treinar a defesa | [mattpocock/skills](https://github.com/mattpocock/skills) |
+
+Com elas vem o arquivo `blueprint-cientifico.md`, que manda o agente:
+
+- nunca inventar referência e marcar o que não conseguiu confirmar como `[VERIFICAR: ...]`;
+- usar ABNT, com o manual da instituição acima da regra geral;
+- não enviar texto inédito nem dados de participantes para serviços externos;
+- respeitar o que a instituição permite no uso de IA.
+
+As três skills de citações são de um autor pouco conhecido, e duas ainda não têm auditoria no skills.sh. Por isso, o instalador pede a sua aprovação. Nenhuma delas substitui a conferência do orientador ou da biblioteca.
+
+### Cuidados
 
 Os cuidados de cada skill estão no campo `nota` do [catálogo](skills/blueprint/catalogo.json).
 
@@ -76,7 +104,7 @@ Os documentos que a `onp-spec-driven` cria para cada função grande continuam n
 
 ### Tamanho do projeto
 
-A `blueprint` conta quantos destes sinais o projeto tem e mostra a conta para você corrigir:
+Vale só para software. A `blueprint` conta quantos destes sinais o projeto tem e mostra a conta para você corrigir:
 
 1. Continua em uso e ganha funções novas depois da primeira versão.
 2. Tem mais de um tipo de usuário, com permissões diferentes.
