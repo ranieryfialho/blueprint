@@ -83,9 +83,13 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 1. Rode `INSTALADOR auditar <skills>`.
 2. Mostre todo alerta médio ou maior, com a `nota` do catálogo. A nota é uma avaliação, não uma garantia.
 3. Peça confirmação da lista final e, separadamente, de cada skill com alerta, também em múltipla escolha. Aceitar um risco nunca vem marcado como recomendado.
-4. Rode `INSTALADOR instalar <skills>`. Acrescente `--aceitar-risco <skill>` somente para as que o usuário aceitou nesta conversa.
-5. Informe o que foi instalado e peça para reiniciar a sessão. Se ele criou regras para documentos, diga que eles irão para `docs/prds`, `docs/rfcs`, `docs/adrs` e `docs/tdds`.
-6. Se instalou a `stitch-generate-design`, siga a seção abaixo antes de encerrar.
+4. Antes de instalar, diga o que vai mudar no projeto e espere a aprovação:
+   - Claude Code: cria as skills em `.claude/skills/`, as regras em `.claude/rules/` e o registro `.claude/blueprint-lock.json`.
+   - Demais: cria as skills em `.agents/skills/` (ou na `pasta` indicada no catálogo), as regras e o registro `blueprint-lock.json` em `.agents/`.
+   - Demais, se alguma skill escolhida tiver o campo `regras`: pergunte, separadamente, se pode **acrescentar ao fim do `AGENTS.md`** (`GEMINI.md` no Gemini CLI) uma linha que manda ler cada regra. O arquivo é criado se não existir, e o que já está nele não muda.
+5. Rode `INSTALADOR instalar <skills>`. Acrescente `--aceitar-risco <skill>` somente para as que o usuário aceitou nesta conversa, e `--alterar-instrucoes` somente se ele autorizou mudar o `AGENTS.md` ou o `GEMINI.md`. Sem essa autorização, o arquivo não é alterado: mostre a linha que o instalador indicar, para o usuário decidir.
+6. Informe o que foi instalado e peça para reiniciar a sessão. Se ele criou regras para documentos, diga que eles irão para `docs/prds`, `docs/rfcs`, `docs/adrs` e `docs/tdds`.
+7. Se instalou a `stitch-generate-design`, siga a seção abaixo antes de encerrar.
 
 ### Conectar o Stitch
 

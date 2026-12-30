@@ -151,7 +151,7 @@ def destino(skill, nome):
     return Path.cwd() / skill["pasta"] / "skills" / nome
 
 
-def instalar_regra(regra, harness):
+def instalar_regra(regra, harness, alterar):
     """No Claude Code, a regra carrega sozinha. Nos demais, o arquivo de instruções aponta para ela."""
     claude = harness == "claude"
     arq = Path(".claude/rules" if claude else ".agents") / f"blueprint-{regra}"
@@ -168,9 +168,13 @@ def instalar_regra(regra, harness):
     marca = f"<!-- blueprint-{Path(regra).stem} -->"
     if marca in atual:
         return
+    linhas = f"{marca}\n{AVISOS[regra]}, leia e siga `{arq.as_posix()}`.\n"
+    if not alterar:
+        print(f"[PENDENTE] {instrucoes} não foi alterado. Para a regra valer, acrescente ao fim dele:\n{linhas}", end="")
+        return
     espaco = "" if not atual else "\n" if atual.endswith("\n") else "\n\n"
     with instrucoes.open("a", encoding="utf-8") as f:
-        f.write(f"{espaco}{marca}\n{AVISOS[regra]}, leia e siga `{arq.as_posix()}`.\n")
+        f.write(espaco + linhas)
     print(f"[OK] aviso acrescentado ao fim de {instrucoes}")
 
 
@@ -245,7 +249,7 @@ def cmd_instalar(skills, args):
             print(f"[OK] {nome} @ {s['commit'][:12]}")
 
     for regra in sorted({Path(skills[n]["regras"]).name for n in nomes if "regras" in skills[n]}):
-        instalar_regra(regra, args.harness)
+        instalar_regra(regra, args.harness, args.alterar_instrucoes)
     print("Reinicie a sessão para carregar as skills.")
     return 0
 
@@ -261,6 +265,8 @@ def main():
     i = sub.add_parser("instalar")
     i.add_argument("skills", nargs="+")
     i.add_argument("--aceitar-risco", action="append", default=[], metavar="SKILL")
+    i.add_argument("--alterar-instrucoes", action="store_true",
+                   help="permite acrescentar o aviso das regras ao AGENTS.md ou GEMINI.md")
     i.set_defaults(f=cmd_instalar)
     args = p.parse_args()
     try:
