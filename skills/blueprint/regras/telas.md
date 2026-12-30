@@ -3,6 +3,8 @@
 As telas são desenhadas no Stitch antes de virar código. Siga este fluxo ao criar ou redesenhar uma tela.
 Para correções pequenas em telas que já estão no código, não use o Stitch.
 
+As imagens das telas aprovadas ficam em `docs/refs/`. Antes de programar ou alterar uma tela, abra a imagem dela. Se a tela no código já estiver diferente da imagem, ela pode ter sido mudada depois: pergunte ao usuário qual das duas vale antes de mexer. `.stitch/designs/` é a área de trabalho e pode ter versões não aprovadas.
+
 Use a skill `stitch-generate-design` para escrever bons prompts. Onde ela citar ferramentas MCP do Stitch, use o `SCRIPT`: ele já fala com o Stitch, sem conexão a configurar.
 `SCRIPT` abaixo é `python3 <pasta da skill stitch-generate-design>/scripts/blueprint-stitch.py`, rodado na raiz do projeto.
 
@@ -16,8 +18,8 @@ Use a skill `stitch-generate-design` para escrever bons prompts. Onde ela citar 
 6. **Gerar.** Grave o prompt aprovado em `.stitch/prompt.md` e rode `SCRIPT gerar .stitch/prompt.md`, uma única vez, com `--referencia <caminho>` se houver. O `DESIGN.md` que já estiver no Stitch vai junto sozinho.
 7. **Baixar.** Rode `SCRIPT baixar`. Se ele responder `[AGUARDE]`, espere 30 segundos e tente de novo. Leva alguns minutos. Não repita o pedido de geração: isso duplica telas.
 8. **Mostrar.** Compare as capturas de `.stitch/designs/` com o pedido e a referência, mostre-as e aponte as diferenças. O usuário aprova, pede ajustes ou pede variações. Para ajustar, volte ao passo 6 com `--tela <nome>` para cada tela, que é o nome do arquivo baixado.
-9. **Registrar.** Com a aprovação, leve `.stitch/DESIGN.md` para o `DESIGN.md` da raiz, com os valores de cores, fontes, cantos e espaços no cabeçalho YAML. Confira antes se ele bate com as telas aprovadas: depois de ajustes, o Stitch pode deixar nele fontes ou cores antigas. Valem as telas. Avise se algum texto tiver pouco contraste. Se já existir um, mostre o que muda e pergunte antes de alterar.
-10. **Programar.** Use as telas aprovadas e o `DESIGN.md` como referência no TDD e no código, com a `impeccable` se estiver instalada. O HTML do Stitch é modelo visual, não código pronto. As fotos dele são provisórias.
+9. **Registrar.** Com a aprovação, copie a imagem de cada tela aprovada de `.stitch/designs/` para `docs/refs/`, com o mesmo nome. Se uma tela for redesenhada e aprovada de novo, substitua a imagem dela; não mexa em outros arquivos da pasta. Depois, leve `.stitch/DESIGN.md` para o `DESIGN.md` da raiz, com os valores de cores, fontes, cantos e espaços no cabeçalho YAML. Confira antes se ele bate com as telas aprovadas: depois de ajustes, o Stitch pode deixar nele fontes ou cores antigas. Valem as telas. Avise se algum texto tiver pouco contraste. Se já existir um, mostre o que muda e pergunte antes de alterar.
+10. **Programar.** Use as imagens de `docs/refs/` e o `DESIGN.md` como referência no TDD e no código, com a `impeccable` se estiver instalada. O HTML do Stitch é modelo visual, não código pronto. As fotos dele são provisórias.
 
 ## Chave do Stitch
 

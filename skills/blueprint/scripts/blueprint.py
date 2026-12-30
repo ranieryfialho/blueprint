@@ -24,7 +24,7 @@ RISCO_OK = {"safe", "low"}
 HARNESSES = ("claude", "codex", "cursor", "opencode", "antigravity", "gemini", "outro")
 AVISOS = {
     "documentos.md": "Antes de criar ou alterar PRD, RFC, ADR ou TDD",
-    "telas.md": "Antes de criar ou redesenhar telas",
+    "telas.md": "Antes de criar, redesenhar ou programar telas",
 }
 
 

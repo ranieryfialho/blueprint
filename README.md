@@ -85,7 +85,9 @@ Se você quiser, o agente desenha as telas no [Stitch](https://stitch.withgoogle
 1. escreve o prompt e mostra para você aprovar;
 2. envia a imagem e gera as telas;
 3. mostra o resultado, para você aprovar ou pedir ajustes;
-4. salva as telas em `.stitch/designs/` e o visual em `DESIGN.md`, que a `impeccable` usa ao programar.
+4. salva as imagens aprovadas em `docs/refs/`, para as próximas sessões saberem como cada tela deve ficar, e o visual em `DESIGN.md`, que a `impeccable` usa ao programar.
+
+Os arquivos de trabalho, como o HTML e as versões ainda não aprovadas, ficam em `.stitch/`.
 
 Você precisa de uma conta e de uma chave de API do Stitch. No fim da instalação, a `blueprint` pede a chave em um campo com o texto escondido: o do seu programa, se ele tiver, uma janela ou o terminal. Ela testa a chave e a guarda para os próximos projetos.
 
