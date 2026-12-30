@@ -39,6 +39,7 @@ A única pergunta aberta é **"O que você quer construir?"**, feita sozinha e s
 | Se ele falhar por um dia, o que acontece? | Quase nada · Atrapalha, mas dá para contornar · Causa prejuízo de dinheiro, de dados ou para o negócio |
 | Quem vai mexer no código? | Só eu, com um agente de IA por vez ou nenhum · Só eu, com vários agentes ao mesmo tempo · Mais de uma pessoa |
 | Tem telas? | Sim, site ou aplicativo · Não, é script, API ou automação |
+| Quer desenhar as telas no Google Stitch antes de programar? (só se tiver telas) | Sim, e tenho uma imagem de referência · Sim, sem referência · Não |
 | Linguagem, banco de dados e hospedagem já estão decididos? | Sim · Em parte · Não |
 | Vai precisar de divulgação? (várias) | Não · Página de vendas · Textos de divulgação · Aparecer no Google |
 
@@ -73,6 +74,7 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 - Sempre recomende a `technical-design-doc-creator`, em qualquer tamanho e sem desaconselhar nem chamar de opcional. Em projeto pequeno, diga que o TDD será curto, de uma página. Só a retire se o usuário pedir.
 - Em projeto médio ou grande, sempre recomende também a `tlc-prd` e a `create-adr`, mesmo junto com a `onp-spec-driven`: elas documentam o projeto inteiro, e a `onp-spec-driven`, cada função grande.
 - Se o projeto é para um cliente, ou outra pessoa precisa aprovar o que será feito, recomende a `tlc-prd` em qualquer tamanho, para combinar o que está incluído.
+- Recomende a `stitch-generate-design` só se o usuário quiser usar o Stitch. Avise que os prompts e as imagens vão para o Google. Ela não substitui a `impeccable`: recomende as duas.
 - Nas demais, recomende o mínimo. Não inclua as que já estão instaladas.
 - Mostre uma tabela com skill e motivo, ligado ao que o usuário respondeu. Diga também o que ficou de fora, se for relevante.
 
@@ -83,6 +85,15 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 3. Peça confirmação da lista final e, separadamente, de cada skill com alerta, também em múltipla escolha. Aceitar um risco nunca vem marcado como recomendado.
 4. Rode `INSTALADOR instalar <skills>`. Acrescente `--aceitar-risco <skill>` somente para as que o usuário aceitou nesta conversa.
 5. Informe o que foi instalado e peça para reiniciar a sessão. Se ele criou regras para documentos, diga que eles irão para `docs/prds`, `docs/rfcs`, `docs/adrs` e `docs/tdds`.
+6. Se instalou a `stitch-generate-design`, siga a seção abaixo antes de encerrar.
+
+### Conectar o Stitch
+
+Siga a seção "Chave do Stitch" de [regras/telas.md](regras/telas.md). `SCRIPT` ali é `python3 <pasta desta skill>/scripts/stitch.py`.
+Rode primeiro `SCRIPT verificar`: se já houver uma chave válida neste computador, diga isso e pule o resto.
+Se o usuário preferir deixar para depois, tudo bem: a chave será pedida na primeira tela.
+
+Se ele tem uma imagem de referência, diga para mandá-la junto com o pedido da primeira tela, depois de reiniciar.
 
 ## Regras de segurança
 

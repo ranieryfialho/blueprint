@@ -57,6 +57,7 @@ No Claude Code, as skills vão para `.claude/skills/`. Nos demais, para `.agents
 | `create-rfc` | Há mais de um caminho técnico e falta decidir | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `create-adr` | Sempre em projeto médio ou grande; no pequeno, quando há decisão de arquitetura a registrar | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `impeccable` | O projeto tem telas | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) |
+| `stitch-generate-design` | O projeto tem telas e você quer desenhá-las no Google Stitch antes de programar | [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) |
 | `security-audit` | Há login, dados pessoais, pagamentos ou exposição à internet | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) |
 | `copywriting` | Há página de vendas ou textos de divulgação | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) |
 | `seo-audit` | O site precisa ser encontrado em buscadores | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) |
@@ -77,6 +78,23 @@ Ao instalar uma skill de documentos, a `blueprint` cria `blueprint-documentos.md
 
 Os documentos que a `onp-spec-driven` cria para cada função grande continuam na pasta dela, porque ela depende deles ali.
 
+### Telas no Google Stitch
+
+Se você quiser, o agente desenha as telas no [Stitch](https://stitch.withgoogle.com) antes de programar. Mande uma imagem de referência, se tiver, e diga o que quer, como em "crie a tela inicial da barbearia nesse estilo". Ele então:
+
+1. escreve o prompt e mostra para você aprovar;
+2. envia a imagem e gera as telas;
+3. mostra o resultado, para você aprovar ou pedir ajustes;
+4. salva as telas em `.stitch/designs/` e o visual em `DESIGN.md`, que a `impeccable` usa ao programar.
+
+Você precisa de uma conta e de uma chave de API do Stitch. No fim da instalação, a `blueprint` pede a chave em um campo com o texto escondido: o do seu programa, se ele tiver, uma janela ou o terminal. Ela testa a chave e a guarda para os próximos projetos.
+
+**Sua chave fica guardada só no seu computador**, em `~/.config/blueprint/stitch-chave`. Ela não aparece na conversa nem entra no projeto ou no GitHub. É enviada apenas ao Google, para usar o Stitch. Para apagá-la, peça ao agente.
+
+Prompts e imagens são enviados ao Google: não use dados reais de clientes ou pacientes.
+
+As regras do fluxo ficam em `blueprint-telas.md`, na mesma pasta de `blueprint-documentos.md`, e também podem ser editadas.
+
 ### Tamanho do projeto
 
 A `blueprint` conta quantos destes sinais o projeto tem e mostra a conta para você corrigir:
@@ -95,6 +113,7 @@ Com 0 ou 1 sinal, o projeto é pequeno. Com 2 ou 3, médio. Com 4 ou mais, grand
 - **Versão travada:** o instalador baixa exatamente o commit revisado. Uma mudança no repositório original não chega ao seu projeto sozinha.
 - **Auditoria na hora:** antes de instalar, ele consulta as auditorias do [skills.sh](https://www.skills.sh). Se houver alerta, ou se a consulta falhar, a skill só entra com a sua aprovação.
 - **Só o necessário:** partes não revisadas ou sem uso ficam de fora. Na `impeccable`, por exemplo, isso exclui a pasta que baixaria um programa pronto. Por isso, o modo ao vivo, as capturas de tela e o detector automático dela não funcionam.
+- **Chave do Stitch:** fica em um arquivo pessoal, fora do projeto. O script da `blueprint` só a envia para `stitch.googleapis.com` e nunca a exibe. O agente é instruído a não abrir esse arquivo, mas roda com as suas permissões.
 - **Nada é sobrescrito:** se uma skill escolhida já existe no projeto, a instalação para sem alterar nada.
 
 A revisão reduz o risco, mas não é garantia. As skills instaladas rodam com as mesmas permissões do agente.

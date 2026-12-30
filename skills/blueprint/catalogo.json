@@ -1,5 +1,5 @@
 {
-  "revisado_em": "2026-12-29",
+  "revisado_em": "2026-12-30",
   "skills": {
     "grilling": {
       "repo": "mattpocock/skills", "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
@@ -75,6 +75,15 @@
       "versoes": {"outro": {"caminho": ".agents/skills/impeccable", "ignorar": ["scripts", "agents"]}},
       "revisao": "completa",
       "nota": "A pasta scripts não é instalada: ela baixaria um programa pronto do GitHub, que não foi revisado. Ficam as orientações de design. O modo ao vivo, as capturas de tela e o detector automático não funcionam. Os alertas do Socket e do Snyk avaliam a skill inteira, com essa pasta."
+    },
+    "stitch-generate-design": {
+      "repo": "google-labs-code/stitch-skills", "commit": "5f0a59a4b58fd4e1eac60b95447bfb8005412902",
+      "caminho": "plugins/stitch-design/skills/generate-design", "prioridade": 1,
+      "usar_quando": "O projeto tem telas e o usuário quer desenhá-las no Google Stitch antes de programar, com ou sem imagem de referência. Funciona junto com a impeccable, que cuida da interface no código",
+      "evitar_quando": "Não há interface, ou o usuário não quer usar o Stitch ou não pode enviar o projeto ao Google", "conflita_com": [],
+      "regras": "telas.md", "script": "stitch.py", "auditoria": "stitch::generate-design",
+      "revisao": "completa",
+      "nota": "A skill é só texto. Ela ainda não tem auditoria no skills.sh, por isso aparece como alerta. Os prompts e as imagens de referência são enviados ao Google: não use dados reais de clientes ou pacientes, e confira no Stitch os limites de uso e a política de dados. Exige conta e chave de API do Stitch. O repositório é do Google Labs, mas não é um produto oficialmente suportado. A blueprint acrescenta um script próprio, que guarda a chave em um arquivo pessoal, envia a referência, gera e baixa as telas, e só acessa stitch.googleapis.com."
     },
     "ponytail": {
       "repo": "DietrichGebert/ponytail", "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",

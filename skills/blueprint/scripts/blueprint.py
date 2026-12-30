@@ -15,13 +15,17 @@ from pathlib import Path
 
 CATALOGO = Path(__file__).resolve().parent.parent / "catalogo.json"
 REGRAS = CATALOGO.parent / "regras"
+SCRIPTS = CATALOGO.parent / "scripts"
 AUDITORIA = "https://www.skills.sh/tele/audit"
 AUDITORES = ("ath", "socket", "snyk")
 RISCO_OK = {"safe", "low"}
 
 # Os demais harnesses leem .agents/skills. "outro" vale para qualquer um fora da lista.
 HARNESSES = ("claude", "codex", "cursor", "opencode", "antigravity", "gemini", "outro")
-MARCA = "<!-- blueprint-documentos -->"
+AVISOS = {
+    "documentos.md": "Antes de criar ou alterar PRD, RFC, ADR ou TDD",
+    "telas.md": "Antes de criar ou redesenhar telas",
+}
 
 
 class Erro(Exception):
@@ -58,6 +62,8 @@ def carregar(harness):
             raise Erro(f"{nome}: caminho inválido")
         if "regras" in s and not (REGRAS / Path(s["regras"]).name).is_file():
             raise Erro(f"{nome}: arquivo de regras não encontrado")
+        if "script" in s and not (SCRIPTS / Path(s["script"]).name).is_file():
+            raise Erro(f"{nome}: script não encontrado")
         for padrao in s.get("ignorar", []):
             if not padrao or Path(padrao).is_absolute() or ".." in Path(padrao).parts:
                 raise Erro(f"{nome}: padrão inválido em ignorar: {padrao!r}")
@@ -117,6 +123,13 @@ def remover_ignorados(nome, origem, padroes):
             shutil.rmtree(p) if p.is_dir() else p.unlink()
 
 
+def ajustar_nome(nome, pasta):
+    """Alguns harnesses só carregam a skill se o nome dela for igual ao da pasta."""
+    arq = pasta / "SKILL.md"
+    texto = arq.read_text(encoding="utf-8")
+    arq.write_text(re.sub(r"^name:.*$", f"name: {nome}", texto, count=1, flags=re.M), encoding="utf-8")
+
+
 def ler_json(caminho):
     if not caminho.exists():
         return {}
@@ -152,11 +165,12 @@ def instalar_regra(regra, harness):
         return
     instrucoes = Path("GEMINI.md" if harness == "gemini" else "AGENTS.md")
     atual = instrucoes.read_text(encoding="utf-8") if instrucoes.exists() else ""
-    if MARCA in atual:
+    marca = f"<!-- blueprint-{Path(regra).stem} -->"
+    if marca in atual:
         return
     espaco = "" if not atual else "\n" if atual.endswith("\n") else "\n\n"
     with instrucoes.open("a", encoding="utf-8") as f:
-        f.write(f"{espaco}{MARCA}\nAntes de criar ou alterar PRD, RFC, ADR ou TDD, leia e siga `{arq.as_posix()}`.\n")
+        f.write(f"{espaco}{marca}\n{AVISOS[regra]}, leia e siga `{arq.as_posix()}`.\n")
     print(f"[OK] aviso acrescentado ao fim de {instrucoes}")
 
 
@@ -218,6 +232,11 @@ def cmd_instalar(skills, args):
         for nome in nomes:
             s = skills[nome]
             shutil.copytree(repos[(s["repo"], s["commit"])] / s["caminho"], destino(s, nome))
+            ajustar_nome(nome, destino(s, nome))
+            if "script" in s:
+                arq = destino(s, nome) / "scripts" / f"blueprint-{Path(s['script']).name}"
+                arq.parent.mkdir(exist_ok=True)
+                shutil.copyfile(SCRIPTS / Path(s["script"]).name, arq)
             lock[nome] = {
                 "repo": s["repo"], "commit": s["commit"], "caminho": s["caminho"],
                 "ignorados": s.get("ignorar", []), "alertas_aceitos": alertas[nome],
