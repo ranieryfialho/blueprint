@@ -73,6 +73,7 @@ Os cuidados de cada skill estão no campo `nota` do [catálogo](skills/blueprint
 | RFC: comparação de caminhos | `docs/rfcs/` |
 | ADR: decisão tomada | `docs/adrs/` |
 | TDD: como construir | `docs/tdds/` |
+| Telas aprovadas: como cada tela deve ficar (só com o Stitch) | `docs/refs/` |
 
 Ao instalar uma skill de documentos, a `blueprint` cria `blueprint-documentos.md`, que orienta o agente a usar essas pastas. Você pode editar esse arquivo: ele não é sobrescrito. No Claude Code, ele fica em `.claude/rules/`. Nos demais, fica em `.agents/`, e a `blueprint` acrescenta um aviso ao fim do `AGENTS.md` (`GEMINI.md` no Gemini CLI) apontando para ele.
 
