@@ -65,9 +65,13 @@ Siga as instruções da própria skill, inclusive as perguntas e as paradas para
 2. `onp-spec new <função>`, com `--grande` se ela tiver várias partes, mudar o banco ou exigir decisão de arquitetura.
 3. Tire as dúvidas de produto com o usuário e preencha todos os documentos criados. Neles, cite os documentos de `docs/` em vez de repetir o conteúdo. Em `tasks.md`, ponha `Refs:` e `Arquivos:` em cada tarefa. Mostre um resumo e espere a aprovação.
 4. `onp-spec scaffold <função>`, para criar os testes. Com `--grande`, faça também a revisão de impacto: `onp-spec impacto <função>` precisa terminar sem pendências.
-5. `onp-spec plano <função>`, **sempre, antes de programar**. Nenhum passo anterior cria o plano. Ele aceita documentos vazios sem reclamar, então confira antes se estão preenchidos. Use `--sequencial` se as tarefas forem feitas uma de cada vez. Mostre o `plano-execucao.md` e espere a aprovação. Com várias funções, faça o plano de cada uma quando ela for começar.
-6. Programe seguindo o plano. `onp-spec executar` abre outras sessões e faz commits: use só se o usuário autorizar.
-7. `onp-spec verify <função>` e `onp-spec audit --ci` antes de dizer que terminou.
+5. **Pergunte ao usuário como executar, antes de gerar o plano.** Use a ferramenta de perguntas e não decida por ele, nem quando ele disse "pode seguir" ou quando só houver uma opção sensata:
+   - quais tarefas em paralelo: todas as independentes, algumas (quais) ou nenhuma, uma por vez. Mostre as tarefas, diga quais não compartilham arquivos, qual opção recomenda e o que muda no custo: em paralelo, são várias sessões, em pastas separadas e com commits;
+   - qual modelo e esforço usar, entre os que `onp-spec harness` mostrar.
+   Gere o plano conforme a resposta: `--paralelizar T-001,T-003`, `--sequencial` ou sem nenhum dos dois para todas as independentes, com `--modelo` e `--esforco`.
+6. `onp-spec plano <função>`, **sempre, antes de programar**. Nenhum passo anterior cria o plano. Ele aceita documentos vazios sem reclamar, então confira antes se estão preenchidos. Mostre o `plano-execucao.md` e espere a aprovação. Com várias funções, faça o plano de cada uma quando ela for começar.
+7. Programe seguindo o plano. `onp-spec executar` abre outras sessões e faz commits: use só se o usuário autorizar.
+8. `onp-spec verify <função>` e `onp-spec audit --ci` antes de dizer que terminou.
 
 **Documentos (`tlc-prd`, `create-rfc`, `create-adr`, `technical-design-doc-creator`).** Saem completos, no modelo da skill e conferidos na lista de verificação dela antes de você pedir aprovação. Não os encurte por serem de projeto pequeno ou de uma pessoa só; a `ponytail` vale para o código, não para eles. Os detalhes estão em `blueprint-documentos.md`. No TDD, com pagamento, login ou dados pessoais, segurança, testes e como voltar atrás nunca ficam de fora. Pergunte só o que o código e a conversa não respondem.
 
