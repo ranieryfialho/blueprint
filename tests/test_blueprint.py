@@ -348,6 +348,37 @@ class Catalogo(Base):
         codigo, saida = self.rodar("novidades")
         self.assertEqual(codigo, 1)
         self.assertIn("[MUDOU] x: 1 arquivo", saida)
+        self.assertIn("alterado: SKILL.md", saida)
+
+    def test_novidades_aplicar_troca_o_commit_e_a_data(self):
+        antigo = self.commit({"skills/x/SKILL.md": TEXTO})
+        self.por_no_catalogo(antigo)
+        novo = self.commit({"skills/x/SKILL.md": TEXTO + "novo"})
+        self.commit({"skills/x/SKILL.md": TEXTO + "recente demais"}, dias=1)
+        self.assertEqual(self.rodar("novidades")[0], 1)
+        self.assertIn(antigo, self.catalogo.read_text(encoding="utf-8"))
+        self.rodar("novidades", "--aplicar")
+        dados = json.loads(self.catalogo.read_text(encoding="utf-8"))
+        self.assertEqual(dados["skills"]["x"]["commit"], novo)
+        self.assertEqual(dados["revisado_em"], str(blueprint.date.today()))
+        self.assertEqual(self.rodar("novidades")[0], 0)
+
+    def test_novidades_nao_troca_o_que_nao_instala_mais(self):
+        antigo = self.commit({"skills/x/SKILL.md": TEXTO})
+        self.por_no_catalogo(antigo)
+        self.git("mv", "skills/x", "skills/outra")
+        self.commit({"LEIA": ""})
+        codigo, saida = self.rodar("novidades", "--aplicar")
+        self.assertEqual(codigo, 1)
+        self.assertIn("[REVER À MÃO] a/b", saida)
+        self.assertIn(antigo, self.catalogo.read_text(encoding="utf-8"))
+
+    def test_novidades_renova_a_data_quando_nada_mudou(self):
+        self.por_no_catalogo(self.commit({"skills/x/SKILL.md": TEXTO}))
+        texto = self.catalogo.read_text(encoding="utf-8").replace("2099-01-01", "2020-01-01")
+        self.catalogo.write_text(texto, encoding="utf-8")
+        self.assertIn("[DATA]", self.rodar("novidades", "--aplicar")[1])
+        self.assertNotIn("2020-01-01", self.catalogo.read_text(encoding="utf-8"))
 
     def test_avisa_catalogo_antigo(self):
         self.assertNotIn("[CATÁLOGO ANTIGO]", self.rodar("listar")[1])

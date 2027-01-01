@@ -670,35 +670,66 @@ def cmd_remover(skills, args):
 
 
 def cmd_novidades(skills, args):
-    """Para quem mantém o catálogo: o que mudou na origem desde o commit revisado."""
-    versoes = {}
+    """Para quem mantém o catálogo: o que mudou na origem, até o commit mais novo com a idade mínima.
+
+    Com --aplicar, troca os commits no catálogo. Isso não dispensa ler as mudanças antes de publicar.
+    """
+    versoes = {}  # repositório e commit -> cada versão de skill que sai dele
     for harness in HARNESSES:
         for nome, s in carregar(harness).items():
-            versoes[(s["repo"], s["commit"], s["caminho"])] = (nome, s.get("ignorar", []))
-    repos = sorted({(repo, commit) for repo, commit, _ in versoes})
+            versoes.setdefault((s["repo"], s["commit"]), {})[s["caminho"]] = (nome, s)
 
     def comparar(par):
-        repo, commit = par
+        """Devolve o commit novo, ou None se não der para trocar, e as linhas do relatório."""
+        (repo, commit), caminhos = par
         linhas = []
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            git(tmp, "clone", "-q", "--bare", "--filter=blob:none", f"https://github.com/{repo}.git", "r")
-            r = Path(tmp) / "r"
-            for (rp, cm, caminho), (nome, ignorar) in versoes.items():
-                if (rp, cm) != par:
-                    continue
-                mudou = git(r, "diff", "--name-only", "--no-renames", commit, "HEAD", "--", caminho).splitlines()
-                mudou = [PurePosixPath(m.strip('"')) for m in mudou]
-                raiz = len(PurePosixPath(caminho).parts)
-                mudou = [m for m in mudou if not any(
-                    m.match(i.removeprefix("**/")) or "/".join(m.parts[raiz:]).startswith(f"{i}/") for i in ignorar)]
-                if mudou:
-                    linhas.append(f"[MUDOU] {nome}: {len(mudou)} arquivo(s) em {repo}/{caminho}\n"
-                                  f"    https://github.com/{repo}/compare/{commit[:12]}...HEAD")
-        return linhas
+            r = Path(tmp) / "git"
+            try:
+                git(tmp, "clone", "-q", "--bare", "--filter=blob:none", f"https://github.com/{repo}.git", str(r))
+                novo = git(r, "rev-list", "-1", f"--before={IDADE_MINIMA} days ago", "HEAD")
+                base = git(r, "merge-base", commit, novo) if novo else novo
+                if base == novo:  # ainda não há nada com a idade mínima depois do revisado
+                    return None, []
+                if base != commit:
+                    raise Erro("o histórico do repositório foi reescrito")
+                for caminho, (nome, s) in caminhos.items():
+                    mudou = []
+                    for linha in git(r, "diff", "--name-status", "--no-renames", commit, novo, "--", caminho).splitlines():
+                        estado, arq = linha.split("\t", 1)
+                        arq = PurePosixPath(arq.strip('"')).as_posix().removeprefix(f"{caminho}/")
+                        if not any(PurePosixPath(arq).match(i.removeprefix("**/")) or arq.startswith(f"{i}/")
+                                   for i in s.get("ignorar", [])):
+                            mudou.append(f"    {({'A': 'novo', 'D': 'apagado'}).get(estado, 'alterado')}: {arq}")
+                    if mudou:
+                        linhas += [f"[MUDOU] {nome}: {len(mudou)} arquivo(s) em {caminho}", *mudou]
+                if not linhas:
+                    return None, []
+                # Confere se a versão nova ainda pode ser instalada do jeito que o catálogo manda.
+                for n, (nome, s) in enumerate(caminhos.values()):
+                    (Path(tmp) / str(n)).mkdir()
+                    preparar({nome: {**s, "commit": novo}}, [nome], Path(tmp) / str(n))
+            except Erro as e:
+                return None, [*linhas, f"[REVER À MÃO] {repo}: {e}"]
+        return novo, [*linhas, f"    https://github.com/{repo}/compare/{commit}...{novo}"]
 
     with ThreadPoolExecutor(max_workers=4) as grupo:
-        linhas = [linha for parte in grupo.map(comparar, repos) for linha in parte]
+        resultados = dict(zip(versoes, grupo.map(comparar, versoes.items())))
+    linhas = [linha for _, parte in resultados.values() for linha in parte]
+    texto = CATALOGO.read_text(encoding="utf-8")
+    dados = json.loads(texto)
+    idade = (date.today() - date.fromisoformat(dados["revisado_em"])).days
+    # Sem mudança na origem, o que foi revisado continua valendo: renova a data antes do aviso aos usuários.
+    renovar = not linhas and idade > CATALOGO_VELHO - 30
+    if renovar:
+        linhas = [f"[DATA] nada mudou na origem, mas a última revisão tem {idade} dias"]
     print("\n".join(linhas) or "[EM DIA] nenhuma skill do catálogo mudou na origem")
+    trocas = {commit: novo for (_, commit), (novo, _) in resultados.items() if novo}
+    if args.aplicar and (trocas or renovar):
+        for commit, novo in trocas.items():
+            texto = texto.replace(commit, novo)
+        texto = texto.replace(f'"revisado_em": "{dados["revisado_em"]}"', f'"revisado_em": "{date.today()}"')
+        CATALOGO.write_text(texto, encoding="utf-8")
     return 1 if linhas else 0
 
 
@@ -745,7 +776,9 @@ def main():
     d.add_argument("--alterar-instrucoes", action="store_true",
                    help="permite retirar o aviso das regras do AGENTS.md ou GEMINI.md")
     d.set_defaults(f=cmd_remover)
-    sub.add_parser("novidades", help="para manter o catálogo: o que mudou na origem das skills").set_defaults(f=cmd_novidades)
+    n = sub.add_parser("novidades", help="para manter o catálogo: o que mudou na origem das skills")
+    n.add_argument("--aplicar", action="store_true", help="troca os commits no catálogo; leia as mudanças antes de publicar")
+    n.set_defaults(f=cmd_novidades)
     args = p.parse_args()
     try:
         args.harness = descobrir_harness(args.harness)

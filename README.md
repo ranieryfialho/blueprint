@@ -196,7 +196,7 @@ Fora do Claude Code, troque `.claude` por `.agents` e informe o programa antes d
 
 Se houver alerta e você decidir aceitá-lo, acrescente `--aceitar-risco <skill>` ao comando `instalar`. Fora do Claude Code, `--alterar-instrucoes` permite acrescentar o aviso ao `AGENTS.md` ou `GEMINI.md`; sem ele, o instalador só mostra a linha.
 
-O `atualizar` e o `remover` só mostram o que mudaria. Para valer, acrescente `--aplicar`. No `atualizar`, use também `--substituir <nome>` para trocar algo que você editou. O `novidades` é para quem mantém o catálogo: diz quais skills mudaram na origem desde a revisão.
+O `atualizar` e o `remover` só mostram o que mudaria. Para valer, acrescente `--aplicar`. No `atualizar`, use também `--substituir <nome>` para trocar algo que você editou. O `novidades` é para quem mantém o catálogo: diz quais skills mudaram na origem desde a revisão. Ele roda toda segunda-feira no GitHub, que prepara a atualização e abre uma issue. As versões novas só entram no catálogo depois de lidas e aceitas.
 
 O `revisar` mostra a entrada a gravar em um arquivo JSON, que o `auditar`, o `instalar` e o `atualizar` recebem em `--externas <arquivo>`.
 

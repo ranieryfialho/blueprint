@@ -1,0 +1,70 @@
+name: atualizar skills
+# Toda segunda-feira, procura versões novas das skills do catálogo, com pelo menos 7 dias.
+# Se houver, prepara o branch "atualizar-skills" e abre uma issue com o que mudou.
+# Nada entra na main sozinho: alguém precisa ler as mudanças e aceitar o pull request.
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  pull-requests: read
+concurrency: atualizar-skills
+env:
+  GH_TOKEN: ${{ github.token }}
+  BRANCH: atualizar-skills
+  TITULO: Revisar versões novas das skills
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      # Ações travadas no commit, porque este trabalho pode escrever no repositório.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Procurar, testar e avisar
+        run: |
+          if [ "$(gh pr list --head "$BRANCH" --state open --json number --jq length)" != 0 ]; then
+            echo "Já há um pull request de $BRANCH em revisão. Nada a fazer."
+            exit 0
+          fi
+
+          codigo=0
+          python3 -B skills/blueprint/scripts/blueprint.py --harness claude novidades --aplicar > "$RUNNER_TEMP/relatorio.txt" || codigo=$?
+          cat "$RUNNER_TEMP/relatorio.txt"
+          if [ "$codigo" = 0 ]; then exit 0; fi
+          if [ "$codigo" != 1 ]; then exit "$codigo"; fi
+
+          corpo="$RUNNER_TEMP/corpo.md"
+          {
+            echo "Skills do catálogo mudaram na origem. **Ninguém leu essas mudanças ainda.**"
+            echo
+            echo '```text'
+            cat "$RUNNER_TEMP/relatorio.txt"
+            echo '```'
+            echo
+          } > "$corpo"
+
+          if git diff --quiet; then
+            echo "Nenhum commit foi trocado: o que está em [REVER À MÃO] precisa ser resolvido por você." >> "$corpo"
+          else
+            python3 -B -m unittest discover -s tests
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git switch -q -c "$BRANCH"
+            git commit -qam "Atualiza as skills do catálogo"
+            git push -q --force origin "$BRANCH"
+            {
+              echo "Os commits novos já estão no branch \`$BRANCH\`, com os testes passando. Para aceitar:"
+              echo
+              echo "1. Leia as mudanças nos links acima, pelo [roteiro de revisão](https://github.com/$GITHUB_REPOSITORY/blob/main/skills/blueprint/adicionar-skill.md). Se preferir, peça ao seu agente: \"revise esta issue seguindo o adicionar-skill.md\"."
+              echo "2. Se estiver tudo certo, [abra o pull request](https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1), espere os testes e aceite."
+              echo "3. Se algo parecer errado, feche esta issue sem aceitar. O catálogo continua como está."
+            } >> "$corpo"
+          fi
+
+          issue=$(gh issue list --state open --author "app/github-actions" --json number,title --jq "map(select(.title == \"$TITULO\"))[0].number // empty")
+          if [ -n "$issue" ]; then
+            gh issue edit "$issue" --body-file "$corpo"
+          else
+            gh issue create --title "$TITULO" --body-file "$corpo"
+          fi

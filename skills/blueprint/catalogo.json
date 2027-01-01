@@ -1,5 +1,5 @@
 {
-  "revisado_em": "2026-12-30",
+  "revisado_em": "2027-01-01",
   "skills": {
     "grilling": {
       "repo": "mattpocock/skills", "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
@@ -36,7 +36,7 @@
       }
     },
     "tlc-prd": {
-      "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
+      "repo": "tech-leads-club/agent-skills", "commit": "5f4930b79f6b9f2e7df76d4dc21376a88e95b5e0",
       "caminho": "packages/skills-catalog/skills/(development)/tlc-prd",
       "usar_quando": "Sempre em projeto médio ou grande: PRD do projeto inteiro, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando é para um cliente ou outra pessoa precisa aprovar, ou quando o problema ou o público não está claro",
       "evitar_quando": "Projeto pequeno, sem cliente ou aprovador, com problema e público já claros",
@@ -45,7 +45,7 @@
       "revisao": "completa", "nota": "Só texto, sem código. O alerta médio do Snyk é porque ela pode ler reclamações ou chamados escritos por terceiros, que poderiam conter instruções maliciosas."
     },
     "create-rfc": {
-      "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
+      "repo": "tech-leads-club/agent-skills", "commit": "5f4930b79f6b9f2e7df76d4dc21376a88e95b5e0",
       "caminho": "packages/skills-catalog/skills/(creation)/create-rfc",
       "usar_quando": "Há mais de um caminho técnico e falta decidir",
       "evitar_quando": "A arquitetura já está decidida",
@@ -54,7 +54,7 @@
       "revisao": "completa", "nota": "Só texto, sem código."
     },
     "create-adr": {
-      "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
+      "repo": "tech-leads-club/agent-skills", "commit": "5f4930b79f6b9f2e7df76d4dc21376a88e95b5e0",
       "caminho": "packages/skills-catalog/skills/(creation)/create-adr",
       "usar_quando": "Sempre em projeto médio ou grande, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando uma decisão de arquitetura precisa ficar registrada",
       "evitar_quando": "Projeto pequeno sem decisão de arquitetura a registrar",
@@ -63,7 +63,7 @@
       "revisao": "completa", "nota": "Só texto, sem código. Serve para decisões do projeto inteiro. A onp-spec-driven exige um ADR próprio em cada função grande."
     },
     "technical-design-doc-creator": {
-      "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
+      "repo": "tech-leads-club/agent-skills", "commit": "5f4930b79f6b9f2e7df76d4dc21376a88e95b5e0",
       "caminho": "packages/skills-catalog/skills/(creation)/create-technical-design-doc",
       "usar_quando": "Sempre, em qualquer tamanho: é a skill padrão para escrever o TDD, inclusive junto com a onp-spec-driven. Só as seções opcionais variam com o tamanho do projeto",
       "evitar_quando": "Só se o usuário pedir para tirar",
@@ -72,7 +72,7 @@
       "revisao": "completa", "nota": "Só texto, sem código. Também pode ser acionada quando se pede um RFC. Serve para o TDD do projeto inteiro. A onp-spec-driven exige um TDD próprio em cada função grande."
     },
     "impeccable": {
-      "repo": "pbakaus/impeccable", "commit": "64226fb4a133cf6417b60fba6d69988aa6df2570",
+      "repo": "pbakaus/impeccable", "commit": "84aee8a25adab4bbcc28c21e8a9cb2ed5118df13",
       "caminho": ".claude/skills/impeccable",
       "usar_quando": "O projeto tem telas: é o padrão para interface",
       "evitar_quando": "Não há interface",
