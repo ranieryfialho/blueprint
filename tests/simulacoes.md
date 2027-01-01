@@ -95,7 +95,7 @@ Ela mostrou um erro que os testes não pegavam: os acentos saíam quebrados. Foi
 ## Ainda não simulado
 
 - tarefas em paralelo;
-- telas com o Stitch;
+- telas com o Stitch e a `impeccable` juntos: o fluxo do Stitch foi usado e aprovado em 30/12/2026, antes destas simulações, mas não a regra da v1.1.3 que evita perguntar o visual duas vezes;
 - Codex e os outros programas;
 - Windows com um agente;
 - a janela da chave do Stitch no Windows.
