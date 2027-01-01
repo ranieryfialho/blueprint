@@ -81,7 +81,7 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 - Recomende a `stitch-generate-design` só se o usuário quiser usar o Stitch. Avise que os prompts e as imagens vão para o Google. Ela não substitui a `impeccable`: recomende as duas.
 - Nas demais, recomende o mínimo. Não inclua as que já estão instaladas.
 - Se uma skill já disponível, global ou de fora do catálogo, serve ao mesmo fim de uma que você recomendaria, mostre as duas e pergunte: usar só a que já existe (recomendada se for a mesma skill) ou instalar a do catálogo. Isso vale também para as obrigatórias. Diga que a existente não passou pela revisão da blueprint e que as regras de pastas só entram com a do catálogo. Não altere nem apague a existente.
-- Se o projeto já tem código, os documentos tratam do que será criado ou alterado. Só documente o sistema inteiro se o usuário pedir.
+- Se o projeto já tem código, o TDD do projeto descreve em poucas páginas o que existe e para onde vai. PRD e ADRs tratam do que será criado ou alterado.
 - Mostre uma tabela com skill e motivo, ligado ao que o usuário respondeu. Diga também o que ficou de fora, se for relevante.
 
 ## 5. Auditar e instalar

@@ -51,6 +51,8 @@ Depois de instalar, faça um commit só com as skills e regras. Sem ele, a `secu
 
 É uma orientação, não uma trava: se o agente pular um passo, cobre pelo nome da skill. Você pode editar a regra.
 
+Antes da primeira função ou mudança importante, o agente cria a diretriz do projeto em `docs/`: PRD, ADRs e TDD, e RFC se houver escolha em aberto, conforme as skills instaladas. Os documentos de cada função detalham essa diretriz, sem substituí-la.
+
 ### Em um projeto já começado
 
 - Ela lê os arquivos antes e pergunta o que você quer fazer agora, em vez de perguntar o que construir.

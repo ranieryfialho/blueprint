@@ -5,13 +5,35 @@ Ignore as que não estão instaladas. Se o usuário pedir outro caminho, siga o 
 
 **Se o pedido envolve escrever ou alterar código, carregue a `ponytail` antes da primeira edição, mesmo que seja uma linha ou um script pequeno.** Uma vez por sessão basta.
 
+## Documentos do projeto vêm primeiro
+
+Os documentos do projeto inteiro são a diretriz dele e ficam em `docs/`. Os de uma função, em `.spec/features/`, só detalham essa função e **não os substituem**.
+
+Antes do primeiro pedido importante ou função grande, veja o que já existe em `docs/`. Crie o que faltar, só com as skills instaladas, e espere a aprovação antes de especificar ou programar:
+
+| Documento | Skill | O que traz sobre o projeto inteiro | Quando |
+|---|---|---|---|
+| `docs/prds/` | `tlc-prd` | o que é o produto, para quem e o que entra | sempre |
+| `docs/rfcs/` | `create-rfc` | comparação dos caminhos | se há escolha técnica em aberto |
+| `docs/adrs/` | `create-adr` | uma decisão por arquivo: linguagem, banco, hospedagem, login | a cada decisão de arquitetura |
+| `docs/tdds/` | `technical-design-doc-creator` | arquitetura, dados, integrações, segurança e testes | sempre |
+
+Duas condições, sem exceção:
+
+- **Cada documento é criado pela skill da tabela:** carregue-a antes de escrever e siga o processo dela. Não escreva à mão, não copie o que a `onp-spec-driven` gerou e não use o modelo de outra skill.
+- **Cada documento precisa da aprovação do usuário.** Depois de gravar, mostre o caminho e um resumo e pergunte. Enquanto não houver o sim, ele é rascunho: não crie os que dependem dele, não especifique e não programe. Um "pode seguir" dado antes de o documento existir não o aprova.
+
+Se um documento já existe sem ter passado por isso, diga ao usuário e ofereça revê-lo com a skill.
+
+Ter o PRD e o ADR não dispensa o TDD. Em projeto que já tem código, descreva nele o que existe e para onde vai, em poucas páginas. Quando uma função mudar a arquitetura, registre um ADR em `docs/adrs/` e atualize o TDD do projeto.
+
 ## Tamanho do pedido
 
 | Pedido | O que fazer |
 |---|---|
 | **Pequeno:** texto, estilo, link ou erro de causa clara, sem mexer em pagamento, login, permissões ou dados | Só `ponytail`, e `impeccable` se mudar o visual. Sem documento |
 | **Importante:** mexe em pagamento, login, permissões, banco de dados, integração ou arquitetura | TDD com a `technical-design-doc-creator`, salvo como `docs/tdds/NNN-titulo-curto.md`, e espere a aprovação antes de programar |
-| **Função grande:** nova ou refeita, com várias partes ou tarefas | `onp-spec-driven`, na ordem abaixo. O TDD dela basta: não faça outro. Sem ela, trate como importante |
+| **Função grande:** nova ou refeita, com várias partes ou tarefas | `onp-spec-driven`, na ordem abaixo, depois dos documentos do projeto. O `design.md` dela é o TDD só daquela função. Sem ela, trate como importante |
 
 Um levantamento com vários problemas não é um pedido só: separe por tamanho e resolva um de cada vez.
 Fique no que foi pedido. Se encontrar outro problema pelo caminho, mesmo de segurança, avise em uma ou duas linhas no fim da resposta e não mexa nele: uma aprovação geral, como "pode seguir", não vale para isso.
@@ -41,7 +63,7 @@ Siga as instruções da própria skill, inclusive as perguntas e as paradas para
 
 1. Se não existir `.spec/constituicao.md`, rode `onp-spec init` e ajuste o `testCommand` em `onpspec.config.json` ao projeto.
 2. `onp-spec new <função>`, com `--grande` se ela tiver várias partes, mudar o banco ou exigir decisão de arquitetura.
-3. Tire as dúvidas de produto com o usuário e preencha todos os documentos criados. Em `tasks.md`, ponha `Refs:` e `Arquivos:` em cada tarefa. Mostre um resumo e espere a aprovação.
+3. Tire as dúvidas de produto com o usuário e preencha todos os documentos criados. Neles, cite os documentos de `docs/` em vez de repetir o conteúdo. Em `tasks.md`, ponha `Refs:` e `Arquivos:` em cada tarefa. Mostre um resumo e espere a aprovação.
 4. `onp-spec scaffold <função>`, para criar os testes. Com `--grande`, faça também a revisão de impacto: `onp-spec impacto <função>` precisa terminar sem pendências.
 5. `onp-spec plano <função>`, **sempre, antes de programar**. Nenhum passo anterior cria o plano. Ele aceita documentos vazios sem reclamar, então confira antes se estão preenchidos. Use `--sequencial` se as tarefas forem feitas uma de cada vez. Mostre o `plano-execucao.md` e espere a aprovação. Com várias funções, faça o plano de cada uma quando ela for começar.
 6. Programe seguindo o plano. `onp-spec executar` abre outras sessões e faz commits: use só se o usuário autorizar.
