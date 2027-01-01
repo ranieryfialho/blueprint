@@ -8,6 +8,8 @@ Quando o projeto precisa de algo fora do catálogo, como gerar vídeo por códig
 
 Para TCC, dissertação, tese ou artigo, use a [footnote](https://github.com/ranieryfialho/footnote).
 
+Veja o que mudou na [versão mais recente](https://github.com/ranieryfialho/blueprint/releases/latest) ou em [todas as versões](https://github.com/ranieryfialho/blueprint/releases).
+
 ## Instalar
 
 Na pasta do projeto, rode o comando do programa que você usa.
