@@ -10,7 +10,9 @@ Salve cada documento na pasta indicada, a partir da raiz do projeto. Esta regra 
 | TDD | `docs/tdds/` | `technical-design-doc-creator` |
 
 - Nome do arquivo: `NNN-titulo-curto.md`, com o próximo número livre da pasta, começando em `001`.
-- Em projeto pequeno, o TDD tem no máximo uma página (cerca de 400 palavras): contexto, o que entra e o que não entra, solução, riscos e como testar. Junte ou omita as demais seções que a skill pede. Projeto pequeno é o que não será mantido por meses, tem um só tipo de usuário e poucas partes.
+- **Todo documento sai completo**, no modelo e com a lista de verificação da própria skill. Não encurte, não junte nem omita seções e campos, mesmo em projeto pequeno ou de uma pessoa só. Campo ou seção sem o que dizer fica no documento com "não se aplica" e o motivo. O que a skill define como variação, como as seções do TDD por tamanho do projeto ou o formato do ADR, segue a skill: use o formato completo dela. A `tlc-prd` é a exceção ao "não se aplica": o modelo dela manda omitir a seção que não tem conteúdo.
+- Antes de pedir aprovação, confira o documento item por item na lista de verificação da skill e complete o que faltar.
+- A `ponytail` vale para o código. Ela não encurta documentos.
 - Grave o documento como arquivo, mesmo que a skill só o mostre na conversa ou ofereça publicar em outro lugar.
 - Ordem, quando houver mais de um: PRD (o que e por quê), RFC (comparar caminhos), ADR (decisão tomada), TDD (como construir). Faça só os necessários e ligue cada um aos anteriores.
 - Não altere a decisão de um ADR aceito. Se ela mudar, crie um novo e marque no antigo qual o substitui.

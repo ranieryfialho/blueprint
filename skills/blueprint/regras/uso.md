@@ -25,7 +25,7 @@ Duas condições, sem exceção:
 
 Se um documento já existe sem ter passado por isso, diga ao usuário e ofereça revê-lo com a skill.
 
-Ter o PRD e o ADR não dispensa o TDD. Em projeto que já tem código, descreva nele o que existe e para onde vai, em poucas páginas. Quando uma função mudar a arquitetura, registre um ADR em `docs/adrs/` e atualize o TDD do projeto.
+Ter o PRD e o ADR não dispensa o TDD. Em projeto que já tem código, descreva nele o que existe e para onde vai. Quando uma função mudar a arquitetura, registre um ADR em `docs/adrs/` e atualize o TDD do projeto.
 
 ## Tamanho do pedido
 
@@ -69,7 +69,7 @@ Siga as instruções da própria skill, inclusive as perguntas e as paradas para
 6. Programe seguindo o plano. `onp-spec executar` abre outras sessões e faz commits: use só se o usuário autorizar.
 7. `onp-spec verify <função>` e `onp-spec audit --ci` antes de dizer que terminou.
 
-**`technical-design-doc-creator`.** TDD objetivo: as seções obrigatórias e, das críticas, as que se aplicam. Com pagamento, login ou dados pessoais, segurança, testes e como voltar atrás nunca ficam de fora. Pergunte só o que o código e a conversa não respondem.
+**Documentos (`tlc-prd`, `create-rfc`, `create-adr`, `technical-design-doc-creator`).** Saem completos, no modelo da skill e conferidos na lista de verificação dela antes de você pedir aprovação. Não os encurte por serem de projeto pequeno ou de uma pessoa só; a `ponytail` vale para o código, não para eles. Os detalhes estão em `blueprint-documentos.md`. No TDD, com pagamento, login ou dados pessoais, segurança, testes e como voltar atrás nunca ficam de fora. Pergunte só o que o código e a conversa não respondem.
 
 **`security-audit`.** Para revisar mudanças, use o modo de revisão de diff dela (`DIFF-REVIEW.md`), com os scripts. Grave os arquivos da revisão em uma pasta temporária, fora do projeto.
 

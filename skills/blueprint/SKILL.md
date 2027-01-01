@@ -75,13 +75,13 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 - Só recomende skills com `disponivel: true`. As outras não têm versão para este harness: se uma delas seria recomendada, diga isso.
 - Entre skills que servem ao mesmo fim, prefira a de menor `prioridade` (1 vem primeiro).
 - A `ponytail` é obrigatória em todo projeto, de qualquer tamanho. Só a retire se o usuário pedir. Ela simplifica o código e não dispensa os documentos abaixo.
-- Sempre recomende a `technical-design-doc-creator`, em qualquer tamanho e sem desaconselhar nem chamar de opcional. Em projeto pequeno, diga que o TDD será curto, de uma página. Só a retire se o usuário pedir.
+- Sempre recomende a `technical-design-doc-creator`, em qualquer tamanho e sem desaconselhar nem chamar de opcional. Os documentos saem completos, no modelo de cada skill, em qualquer tamanho. Só a retire se o usuário pedir.
 - Em projeto médio ou grande, sempre recomende também a `tlc-prd` e a `create-adr`, mesmo junto com a `onp-spec-driven`: elas documentam o projeto inteiro, e a `onp-spec-driven`, cada função grande.
 - Se o projeto é para um cliente, ou outra pessoa precisa aprovar o que será feito, recomende a `tlc-prd` em qualquer tamanho, para combinar o que está incluído.
 - Recomende a `stitch-generate-design` só se o usuário quiser usar o Stitch. Avise que os prompts e as imagens vão para o Google. Ela não substitui a `impeccable`: recomende as duas.
 - Nas demais, recomende o mínimo. Não inclua as que já estão instaladas.
 - Se uma skill já disponível, global ou de fora do catálogo, serve ao mesmo fim de uma que você recomendaria, mostre as duas e pergunte: usar só a que já existe (recomendada se for a mesma skill) ou instalar a do catálogo. Isso vale também para as obrigatórias. Diga que a existente não passou pela revisão da blueprint e que as regras de pastas só entram com a do catálogo. Não altere nem apague a existente.
-- Se o projeto já tem código, o TDD do projeto descreve em poucas páginas o que existe e para onde vai. PRD e ADRs tratam do que será criado ou alterado.
+- Se o projeto já tem código, o TDD do projeto descreve o que existe e para onde vai. PRD e ADRs tratam do que será criado ou alterado.
 - Mostre uma tabela com skill e motivo, ligado ao que o usuário respondeu. Diga também o que ficou de fora, se for relevante.
 
 ## 5. Auditar e instalar

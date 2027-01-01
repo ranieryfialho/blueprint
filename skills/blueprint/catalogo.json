@@ -61,7 +61,7 @@
     "technical-design-doc-creator": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
       "caminho": "packages/skills-catalog/skills/(creation)/create-technical-design-doc", "prioridade": 1,
-      "usar_quando": "Sempre, em qualquer tamanho: é a skill padrão para escrever o TDD, inclusive junto com a onp-spec-driven. Em projeto pequeno, o TDD é curto, de uma página",
+      "usar_quando": "Sempre, em qualquer tamanho: é a skill padrão para escrever o TDD, inclusive junto com a onp-spec-driven. Em projeto pequeno, ela mesma usa menos seções",
       "evitar_quando": "Só se o usuário pedir para tirar", "conflita_com": [],
       "regras": "documentos.md",
       "revisao": "completa", "nota": "Só texto, sem código. Também pode ser acionada quando se pede um RFC. Serve para o TDD do projeto inteiro. A onp-spec-driven exige um TDD próprio em cada função grande."

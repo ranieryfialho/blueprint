@@ -44,7 +44,7 @@ No Claude Code, as skills vão para `.claude/skills/`. Nos demais, para `.agents
 A `blueprint` também cria a regra `blueprint-uso.md`, que o agente lê em toda sessão. Ela diz qual skill usar em cada momento, sem você precisar citar o nome:
 
 - **ajuste pequeno:** só a `ponytail`, sem documento;
-- **mudança importante**, como pagamento, login ou banco de dados: um TDD curto antes e uma revisão de segurança depois;
+- **mudança importante**, como pagamento, login ou banco de dados: um TDD antes e uma revisão de segurança depois;
 - **função grande:** a `onp-spec-driven`, com o plano de execução antes de programar.
 
 Depois de instalar, faça um commit só com as skills e regras. Sem ele, a `security-audit` revisa os arquivos das skills junto com o seu código.
@@ -52,6 +52,8 @@ Depois de instalar, faça um commit só com as skills e regras. Sem ele, a `secu
 É uma orientação, não uma trava: se o agente pular um passo, cobre pelo nome da skill. Você pode editar a regra.
 
 Antes da primeira função ou mudança importante, o agente cria a diretriz do projeto em `docs/`: PRD, ADRs e TDD, e RFC se houver escolha em aberto, conforme as skills instaladas. Os documentos de cada função detalham essa diretriz, sem substituí-la.
+
+Os documentos saem completos, no modelo de cada skill, mesmo em projeto pequeno.
 
 ### Em um projeto já começado
 
@@ -76,7 +78,7 @@ O que você editou é mantido, a menos que você mande trocar. Em projetos prepa
 | Skill | Quando é recomendada | Origem |
 |---|---|---|
 | `ponytail` | Sempre: mantém o código o mais simples possível | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
-| `technical-design-doc-creator` | Sempre: escreve o documento técnico (TDD), com uma página em projeto pequeno | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
+| `technical-design-doc-creator` | Sempre: escreve o documento técnico (TDD) | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `tlc-prd` | Sempre em projeto médio ou grande; no pequeno, quando é para um cliente ou outra pessoa precisa aprovar, ou quando o problema ou o público não está claro | [tech-leads-club/agent-skills](https://github.com/tech-leads-club/agent-skills) |
 | `grilling` | Há decisões em aberto e vale questionar o plano | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | `onp-spec-driven` | Projeto médio ou grande | [onovoprogramador/onp-spec-driven](https://github.com/onovoprogramador/onp-spec-driven) |
