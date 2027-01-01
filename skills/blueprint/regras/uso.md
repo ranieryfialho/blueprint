@@ -25,7 +25,9 @@ Duas condições, sem exceção:
 
 Se um documento já existe sem ter passado por isso, diga ao usuário e ofereça revê-lo com a skill.
 
-Ter o PRD e o ADR não dispensa o TDD. Em projeto que já tem código, descreva nele o que existe e para onde vai. Quando uma função mudar a arquitetura, registre um ADR em `docs/adrs/` e atualize o TDD do projeto.
+Ter o PRD e o ADR não dispensa o TDD. Em projeto que já tem código, descreva nele o que existe e para onde vai.
+
+**O ADR vem antes do código.** Decisão de arquitetura é a que custa refazer depois: linguagem, banco, hospedagem, login, senha, sessão, integração, dependência central. Antes de programar o que depende dela, registre o ADR em `docs/adrs/` com a `create-adr` (e antes o RFC, se a escolha estiver em aberto), espere a aprovação e atualize o TDD do projeto. Isso vale para pedido importante, para cada função e para cada fase dela. O `adr.md` de `.spec/` não substitui. Se a decisão só aparecer durante a programação, pare, registre e só continue depois do sim.
 
 ## Tamanho do pedido
 
@@ -70,6 +72,7 @@ Siga as instruções da própria skill, inclusive as perguntas e as paradas para
    | Jest | `npx jest --json --outputFile=.spec/verification/raw.json` | `jest-json` | `.spec/verification/raw.json` |
 2. `onp-spec new <função>`, com `--grande` se ela tiver várias partes, mudar o banco ou exigir decisão de arquitetura. Com `--grande`, passe também `--cliente "o pedido do usuário, com as palavras dele"`: sem isso, a auditoria fica bloqueada.
 3. Tire as dúvidas de produto com o usuário e preencha todos os documentos criados. Neles, cite os documentos de `docs/` em vez de repetir o conteúdo. Em `tasks.md`, ponha `Refs:` e `Arquivos:` em cada tarefa. Mostre um resumo e espere a aprovação.
+   Depois liste as decisões de arquitetura que a função exige, ou diga que não há nenhuma. Cada uma ganha o seu ADR em `docs/adrs/`, aprovado, antes de seguir para o passo 4.
 4. `onp-spec scaffold <função>`, para criar os testes. Eles nascem só com um erro proposital: escreva o teste de verdade de cada critério, mantendo a marca `@spec:AC-xxx`. O `scaffold` só gera `.js` ou Python; em TypeScript, converta o arquivo. Com `--grande`, faça também a revisão de impacto: `onp-spec impacto <função>` precisa terminar sem pendências.
 5. **Pergunte ao usuário como executar, antes de gerar o plano.** Use a ferramenta de perguntas e não decida por ele, nem quando ele disse "pode seguir" ou quando só houver uma opção sensata:
    - quais tarefas em paralelo: todas as independentes, algumas (quais) ou nenhuma, uma por vez. Mostre as tarefas, diga quais não compartilham arquivos, qual opção recomenda e o que muda no custo: em paralelo, são várias sessões, em pastas separadas e com commits;
