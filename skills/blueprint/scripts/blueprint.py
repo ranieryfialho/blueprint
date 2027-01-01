@@ -11,8 +11,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 CATALOGO = Path(__file__).resolve().parent.parent / "catalogo.json"
@@ -21,6 +23,7 @@ SCRIPTS = CATALOGO.parent / "scripts"
 AUDITORIA = "https://www.skills.sh/tele/audit"
 AUDITORES = ("ath", "socket", "snyk")
 RISCO_OK = {"safe", "low"}
+TENTATIVAS = 10
 
 # Os demais harnesses leem .agents/skills. "outro" vale para qualquer um fora da lista.
 HARNESSES = ("claude", "codex", "cursor", "opencode", "antigravity", "gemini", "outro")
@@ -83,17 +86,39 @@ def escolher(skills, nomes):
 
 
 def auditar(nome, skill):
-    """Devolve a lista de problemas; vazia quando todos os auditores aprovam."""
+    """Devolve a lista de problemas; vazia quando todos os auditores aprovam.
+
+    O skills.sh às vezes responde sem parte dos resultados. Por isso, repete a consulta
+    até ter os três auditores. O que continuar faltando é um problema.
+    """
     chave = skill.get("auditoria", nome)
-    query = urllib.parse.urlencode({"source": skill["repo"], "skills": chave})
-    req = urllib.request.Request(f"{AUDITORIA}?{query}", headers={"User-Agent": "blueprint"})
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            dados = json.load(r)[chave]
-        riscos = {a: dados.get(a, {}).get("risk", "sem resultado") for a in AUDITORES}
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
-        return [f"auditoria indisponível ({type(e).__name__})"]
-    return [f"{a}: {risco}" for a, risco in riscos.items() if risco not in RISCO_OK]
+    riscos, falha = {}, None
+    for tentativa in range(TENTATIVAS):
+        if tentativa:
+            time.sleep(1.5)
+        # "t" evita receber de novo a resposta incompleta guardada no cache do site.
+        query = urllib.parse.urlencode({"source": skill["repo"], "skills": chave, "t": time.time_ns()})
+        req = urllib.request.Request(f"{AUDITORIA}?{query}", headers={"User-Agent": "blueprint"})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                dados = json.load(r)[chave]
+            for a in AUDITORES:
+                if a not in riscos and a in dados:
+                    riscos[a] = dados[a]["risk"]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            falha = type(e).__name__
+            if tentativa >= 2 and not riscos:
+                break
+        if len(riscos) == len(AUDITORES):
+            break
+    if falha and not riscos:
+        return [f"auditoria indisponível ({falha})"]
+    return [f"{a}: {riscos.get(a, 'sem resultado')}" for a in AUDITORES if riscos.get(a) not in RISCO_OK]
+
+
+def auditar_todas(skills, nomes):
+    with ThreadPoolExecutor(max_workers=4) as grupo:
+        return dict(zip(nomes, grupo.map(lambda n: auditar(n, skills[n]), nomes)))
 
 
 def git(pasta, *args):
@@ -210,7 +235,7 @@ def preparar(skills, nomes, tmp):
 
 
 def conferir_alertas(skills, nomes, aceitas):
-    alertas = {n: auditar(n, skills[n]) for n in nomes}
+    alertas = auditar_todas(skills, nomes)
     bloqueadas = [n for n in nomes if alertas[n] and n not in aceitas]
     if bloqueadas:
         for n in bloqueadas:
@@ -261,8 +286,7 @@ def cmd_listar(skills, args):
 
 def cmd_auditar(skills, args):
     alerta = False
-    for nome in escolher(skills, args.skills):
-        problemas = auditar(nome, skills[nome])
+    for nome, problemas in auditar_todas(skills, escolher(skills, args.skills)).items():
         alerta = alerta or bool(problemas)
         print(f"{'[ALERTA]' if problemas else '[OK]'} {nome}: {'; '.join(problemas) or 'sem alertas'}")
         print(f"    revisão {skills[nome]['revisao']}. {skills[nome]['nota']}")
@@ -393,8 +417,7 @@ def cmd_atualizar(skills, args):
                     "no projeto", "versão nova", n=0, lineterm="")), end="")
 
         if not args.aplicar:
-            for nome in [n for n in antigas if n not in iguais]:
-                problemas = auditar(nome, skills[nome])
+            for nome, problemas in auditar_todas(skills, [n for n in antigas if n not in iguais]).items():
                 print(f"{'[ALERTA]' if problemas else '[OK]'} auditoria de {nome}: {'; '.join(problemas) or 'sem alertas'}")
                 print(f"    revisão {skills[nome]['revisao']}. {skills[nome]['nota']}")
             print("Nada foi alterado. Use --aplicar para atualizar.")

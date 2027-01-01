@@ -126,7 +126,7 @@ Com 0 ou 1 sinal, o projeto é pequeno. Com 2 ou 3, médio. Com 4 ou mais, grand
 ## Segurança
 
 - **Versão travada:** o instalador baixa exatamente o commit revisado. Uma mudança no repositório original não chega ao seu projeto sozinha.
-- **Auditoria na hora:** antes de instalar, ele consulta as auditorias do [skills.sh](https://www.skills.sh). Se houver alerta, ou se a consulta falhar, a skill só entra com a sua aprovação.
+- **Auditoria na hora:** antes de instalar, ele consulta as auditorias do [skills.sh](https://www.skills.sh). O site às vezes responde sem resultado, então ele repete a consulta por alguns segundos. Se houver alerta, ou se continuar sem resultado, a skill só entra com a sua aprovação.
 - **Só o necessário:** partes não revisadas ou sem uso ficam de fora. Na `impeccable`, por exemplo, isso exclui a pasta que baixaria um programa pronto. Por isso, o modo ao vivo, as capturas de tela e o detector automático dela não funcionam.
 - **Chave do Stitch:** fica em um arquivo pessoal, fora do projeto. O script da `blueprint` só a envia para `stitch.googleapis.com` e nunca a exibe. O agente é instruído a não abrir esse arquivo, mas roda com as suas permissões.
 - **Nada é sobrescrito sem você saber:** se uma skill escolhida já existe no projeto, a instalação para sem alterar nada. Ao atualizar, o que você editou só é trocado com a sua autorização.
