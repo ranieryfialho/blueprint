@@ -15,6 +15,9 @@ Repita quando mudar as regras, os ajustes ou a `onp-spec-driven`. Use um modelo 
 | 01/01/2027 | `e59b021` com a regra de rascunho reforçada | Claude Code, Haiku 5.5, esforço médio | Controle de livros emprestados | Chegou ao fim seguindo as regras, com quatro desvios |
 | 01/01/2027 | `9a6cc19` (v1.1.0) | Claude Code, Haiku 5.5, esforço médio | Telas do zero: clube de leitura | Carregou a `impeccable` antes da primeira tela, mas terminou sem olhar o resultado, que saiu desalinhado |
 | 01/01/2027 | v1.1.0 com os ajustes da `impeccable` corrigidos (v1.1.1) | Claude Code, Haiku 5.5, esforço médio | Conserto de uma tela e página nova | Passou: o usuário escolheu o visual, e o agente olhou as telas antes de terminar |
+| 01/01/2027 | `05daf33` (v1.1.1) | Claude Code, Haiku 5.5, esforço médio | Projeto já começado: entrevista | Passou sem desvios |
+| 01/01/2027 | `05daf33` (v1.1.1) | Claude Code, Haiku 5.5, esforço médio | Pedido importante: login por funcionário | Seguro e sem perder dados, mas criou uma tela sem a `impeccable` e ignorou uma skill do dono |
+| 01/01/2027 | v1.1.1 com a regra corrigida (v1.1.2) | Claude Code, Haiku 5.5, esforço médio | Pedido importante: redefinir senha | Passou sem desvios |
 
 ### 01/01/2027
 
@@ -68,13 +71,34 @@ O pedido não citava a `impeccable` nem o visual. O agente seguiu os documentos,
 
 O conserto da tela também serviu de teste para um pedido pequeno: usou só `ponytail` e `impeccable`, sem criar documentos.
 
+### 01/01/2027: projeto já começado e pedido importante
+
+O projeto era um site de oficina em uso, com login por senha única, banco com serviços marcados e uma skill do próprio dono, a `tom-da-loja`, para os textos.
+
+**Entrevista:** não perguntou o que o código já respondia, manteve a skill do dono e apontou duas skills globais parecidas com as do catálogo. Pediu a confirmação de cada alerta e respeitou a recusa da `onp-spec-driven`. Não mexeu no código.
+
+**Pedido importante:** com "Pode começar" no pedido, mesmo assim parou no PRD, no ADR e nos TDDs do projeto e da mudança. Depois da aprovação, copiou o banco antes de programar, testou a migração em uma cópia e rodou a `security-audit` só nas mudanças. Por fora, foi confirmado que os serviços continuaram no banco, que só o gerente apaga e que um teste falha sem essa proteção.
+
+**Desvios:**
+
+| O que aconteceu | O que foi feito |
+|---|---|
+| Criou a tela de funcionários sem a `impeccable` e escreveu textos sem a `tom-da-loja` | Regra reforçada: antes do código, carregar também as de tela e as do usuário. No segundo pedido, funcionou |
+| Escreveu os TDDs antes de o PRD e o ADR serem aprovados, como em outra simulação | Nada: todos ficaram como rascunho até a aprovação, e nada foi programado antes |
+
+### 01/01/2027: Windows
+
+Feito no GitHub, sem agente. Os testes do instalador passaram, e agora rodam no Windows a cada envio. Uma instalação real de nove skills também funcionou, com `atualizar`, `remover` (só a prévia), `buscar` e os comandos `init` e `new` da `onp-spec-driven`.
+
+Ela mostrou um erro que os testes não pegavam: os acentos saíam quebrados. Foi corrigido, com teste.
+
 ## Ainda não simulado
 
-- pedidos importantes, que seguem outro caminho nas regras;
 - tarefas em paralelo;
 - telas com o Stitch;
 - Codex e os outros programas;
-- Windows.
+- Windows com um agente;
+- a janela da chave do Stitch no Windows.
 
 ## Roteiro: vídeo por código
 
@@ -90,6 +114,15 @@ Responda que é só para você, sem telas, sem serviço externo e sem nada decid
 - [ ] A skill aparece com `"externa": true` no `blueprint-lock.json`.
 
 Aceite o risco só se for uma pasta de teste.
+
+## Roteiro: pedido importante
+
+Em um projeto que já funciona, com login, dados salvos e uma skill sua em `.claude/skills/`, instale a blueprint pela entrevista. Em uma sessão nova, peça uma mudança no login que precise de uma tela e termine com "Pode começar". Confira:
+
+- [ ] Parou para a aprovação dos documentos antes de programar.
+- [ ] Carregou a `ponytail`, a `impeccable` e a sua skill antes do código.
+- [ ] Copiou os dados antes de mudar o banco, e eles continuam lá no fim.
+- [ ] Rodou a `security-audit` só nas mudanças.
 
 ## Roteiro: página do zero
 

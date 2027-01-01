@@ -316,4 +316,6 @@ def main():
 
 
 if __name__ == "__main__":
+    for saida in (sys.stdout, sys.stderr):
+        saida.reconfigure(encoding="utf-8")  # no Windows, o padrão quebra os acentos
     sys.exit(main())

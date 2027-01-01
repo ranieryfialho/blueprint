@@ -260,6 +260,12 @@ class Atualizar(Base):
         self.rodar("atualizar", "--aplicar", "--substituir", "x")
         self.assertIn("novo", (self.instalada() / "SKILL.md").read_text(encoding="utf-8"))
 
+    def test_saida_sempre_em_utf8(self):
+        ambiente = {**os.environ, "PYTHONIOENCODING": "cp1252"}  # o padrão do Windows
+        for script, args, trecho in (("blueprint.py", ["--harness", "claude", "listar"], "Há decisões"), ("stitch.py", ["--help"], "já há uma chave")):
+            r = subprocess.run([sys.executable, str(SKILL / "scripts" / script), *args], capture_output=True, env=ambiente, cwd=self.projeto)
+            self.assertIn(trecho, r.stdout.decode("utf-8"))
+
     def test_conftest_dos_ajustes_mostra_cada_teste_em_tap(self):
         texto = (SKILL / "ajustes" / "onp-spec-driven.md").read_text(encoding="utf-8")
         modulo = {}

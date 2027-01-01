@@ -163,7 +163,7 @@ def auditar_todas(skills, nomes):
 def git(pasta, *args):
     r = subprocess.run(
         ["git", "-c", f"core.hooksPath={os.devnull}", "-C", str(pasta), *args],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if r.returncode:
         raise Erro(f"git {args[0]} falhou: {r.stderr.strip()}")
@@ -789,4 +789,6 @@ def main():
 
 
 if __name__ == "__main__":
+    for saida in (sys.stdout, sys.stderr):
+        saida.reconfigure(encoding="utf-8")  # no Windows, o padrão quebra os acentos
     sys.exit(main())

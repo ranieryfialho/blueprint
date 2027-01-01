@@ -3,7 +3,10 @@
 Antes de começar um pedido, veja em que caso ele se encaixa e carregue as skills indicadas, mesmo que o usuário não as cite. "Pode começar" ou "pode corrigir" não dispensa esta regra. Diga em uma linha quais vai usar.
 Ignore as que não estão instaladas. Se o usuário pedir outro caminho, siga o pedido dele.
 
-**Se o pedido envolve escrever ou alterar código, carregue a `ponytail` antes da primeira edição, mesmo que seja uma linha ou um script pequeno.** Uma vez por sessão basta.
+**Se o pedido envolve escrever ou alterar código, carregue a `ponytail` antes da primeira edição, mesmo que seja uma linha ou um script pequeno.** Uma vez por sessão basta. Na mesma hora, carregue também:
+
+- a `impeccable`, se a mudança cria ou altera qualquer tela, botão ou formulário, mesmo que o pedido seja sobre outra coisa, como login;
+- as skills do próprio usuário que se encaixam, como uma de textos ou de padrões do projeto: veja a lista das que estão em `.claude/skills/` ou `.agents/skills/`.
 
 ## Documentos do projeto vêm primeiro
 
@@ -57,7 +60,7 @@ Se o próprio pedido é corrigir uma falha que já pode ser explorada no ar, dig
 | Melhorar a presença no Google | `seo-audit` |
 | Melhorar a conversão de uma página ou formulário | `cro` |
 
-Skill instalada que não aparece aqui, como as de fora do catálogo: use-a quando o pedido se encaixar na descrição dela. As regras acima continuam valendo.
+Skill instalada que não aparece aqui, como as de fora do catálogo e as do usuário: use-a quando o pedido se encaixar na descrição dela. As regras acima continuam valendo.
 
 ## Ao usar uma skill
 

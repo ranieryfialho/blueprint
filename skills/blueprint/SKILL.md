@@ -8,7 +8,7 @@ description: Entrevista o usuário sobre o projeto de software e instala somente
 Descubra o que o projeto precisa, recomende poucas skills e instale só as aprovadas.
 Fale no idioma do usuário, em linguagem simples.
 
-`INSTALADOR` abaixo é `python3 <pasta desta skill>/scripts/blueprint.py --harness <harness>`, rodado na raiz do projeto.
+`INSTALADOR` abaixo é `python3 <pasta desta skill>/scripts/blueprint.py --harness <harness>`, rodado na raiz do projeto. No Windows, se `python3` não funcionar, use `python` ou `py -3`, aqui e nas skills instaladas.
 `<harness>` é o programa em que você está rodando: `claude`, `codex`, `cursor`, `opencode`, `antigravity`, `gemini` ou, em qualquer outro, `outro`. Se não tiver certeza, pergunte.
 
 ## 1. Olhar antes de perguntar

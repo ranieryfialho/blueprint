@@ -7,7 +7,7 @@ Os documentos do projeto, em `docs/`, vêm antes. `onp-spec` é o comando descri
    | `node --test` | `node --test --test-reporter=tap` | `tap` | não use |
    | Vitest | `npx vitest run --reporter=json --outputFile=.spec/verification/raw.json` | `vitest-json` | `.spec/verification/raw.json` |
    | Jest | `npx jest --json --outputFile=.spec/verification/raw.json` | `jest-json` | `.spec/verification/raw.json` |
-   | pytest | `.venv/bin/python -m pytest -q` (o Python do projeto) | `tap` | não use |
+   | pytest | `.venv/bin/python -m pytest -q` (o Python do projeto; no Windows, `.venv\Scripts\python`) | `tap` | não use |
    | Outra linguagem | um comando que mostre cada teste em TAP, com `@spec:AC-xxx` no título | `tap` | não use |
 
    **Não troque a linguagem do projeto para agradar esta skill.** Se não houver como gerar TAP, use `exitcode`, que só prova a suíte inteira, e avise o usuário disso.
