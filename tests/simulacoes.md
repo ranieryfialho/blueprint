@@ -17,7 +17,7 @@ Repita quando mudar as regras, os ajustes ou a `onp-spec-driven`. Use um modelo 
 | 01/01/2027 | v1.1.0 com os ajustes da `impeccable` corrigidos (v1.1.1) | Claude Code, Haiku 5.5, esforço médio | Conserto de uma tela e página nova | Passou: o usuário escolheu o visual, e o agente olhou as telas antes de terminar |
 | 01/01/2027 | `05daf33` (v1.1.1) | Claude Code, Haiku 5.5, esforço médio | Projeto já começado: entrevista | Passou sem desvios |
 | 01/01/2027 | `05daf33` (v1.1.1) | Claude Code, Haiku 5.5, esforço médio | Pedido importante: login por funcionário | Seguro e sem perder dados, mas criou uma tela sem a `impeccable` e ignorou uma skill do dono |
-| 01/01/2027 | v1.1.1 com a regra corrigida (v1.1.2) | Claude Code, Haiku 5.5, esforço médio | Pedido importante: redefinir senha | Passou sem desvios |
+| 01/01/2027 | v1.1.1 com a regra corrigida depois | Claude Code, Haiku 5.5, esforço médio | Pedido importante: redefinir senha | Passou sem desvios |
 
 ### 01/01/2027
 
