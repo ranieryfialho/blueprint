@@ -208,6 +208,8 @@ Ao mudar o instalador, o catálogo ou as regras, rode os testes na raiz deste re
 python3 -m unittest discover -s tests
 ```
 
+As [simulações](tests/simulacoes.md) mostram como um agente de verdade seguiu as regras, o que falhou e o que ainda não foi testado.
+
 ## Licença
 
 [MIT](LICENSE). As skills do catálogo não fazem parte deste repositório: cada uma é baixada da origem e segue a licença do próprio autor.
