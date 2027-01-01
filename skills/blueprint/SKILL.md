@@ -94,7 +94,7 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
    - Demais: cria as skills em `.agents/skills/` (ou na `pasta` indicada no catálogo), as regras e o registro `blueprint-lock.json` em `.agents/`.
    - Demais: pergunte, separadamente, se pode **acrescentar ao fim do `AGENTS.md`** (`GEMINI.md` no Gemini CLI) uma linha que manda ler cada regra. O arquivo é criado se não existir, e o que já está nele não muda.
 5. Rode `INSTALADOR instalar <skills>`. Acrescente `--aceitar-risco <skill>` somente para as que o usuário aceitou nesta conversa, e `--alterar-instrucoes` somente se ele autorizou mudar o `AGENTS.md` ou o `GEMINI.md`. Sem essa autorização, o arquivo não é alterado: mostre a linha que o instalador indicar, para o usuário decidir.
-6. Informe o que foi instalado e peça para reiniciar a sessão: sem isso, as skills e as regras não valem. Diga que a regra `blueprint-uso.md` orienta quando usar cada skill, e sugira o primeiro pedido para este projeto. Se ele criou regras para documentos, diga que eles irão para `docs/prds`, `docs/rfcs`, `docs/adrs` e `docs/tdds`.
+6. Informe o que foi instalado e peça para reiniciar a sessão: sem isso, as skills e as regras não valem. Diga que a regra `blueprint-uso.md` orienta quando usar cada skill, e sugira o primeiro pedido para este projeto. Se o projeto usa Git, ofereça fazer um commit só com o que foi instalado: sem ele, as skills se misturam às mudanças do código e atrapalham a revisão da `security-audit`. Se ele criou regras para documentos, diga que eles irão para `docs/prds`, `docs/rfcs`, `docs/adrs` e `docs/tdds`.
 7. Se instalou a `stitch-generate-design`, siga a seção abaixo antes de encerrar.
 
 ### Conectar o Stitch

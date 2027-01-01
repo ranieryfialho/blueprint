@@ -47,6 +47,8 @@ A `blueprint` também cria a regra `blueprint-uso.md`, que o agente lê em toda 
 - **mudança importante**, como pagamento, login ou banco de dados: um TDD curto antes e uma revisão de segurança depois;
 - **função grande:** a `onp-spec-driven`, com o plano de execução antes de programar.
 
+Depois de instalar, faça um commit só com as skills e regras. Sem ele, a `security-audit` revisa os arquivos das skills junto com o seu código.
+
 É uma orientação, não uma trava: se o agente pular um passo, cobre pelo nome da skill. Você pode editar a regra.
 
 ### Em um projeto já começado

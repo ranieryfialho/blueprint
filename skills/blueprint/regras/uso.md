@@ -3,43 +3,58 @@
 Antes de começar um pedido, veja em que caso ele se encaixa e carregue as skills indicadas, mesmo que o usuário não as cite. "Pode começar" ou "pode corrigir" não dispensa esta regra. Diga em uma linha quais vai usar.
 Ignore as que não estão instaladas. Se o usuário pedir outro caminho, siga o pedido dele.
 
+**Se o pedido envolve escrever ou alterar código, carregue a `ponytail` antes da primeira edição, mesmo que seja uma linha ou um script pequeno.** Uma vez por sessão basta.
+
 ## Tamanho do pedido
 
 | Pedido | O que fazer |
 |---|---|
-| **Pequeno:** texto, estilo, link ou erro de causa clara, sem mexer em pagamento, login, permissões ou dados | Só `ponytail`. Sem documento |
-| **Importante:** mexe em pagamento, login, permissões, banco de dados, integração ou arquitetura | TDD curto com a `technical-design-doc-creator` e espere a aprovação antes de programar |
+| **Pequeno:** texto, estilo, link ou erro de causa clara, sem mexer em pagamento, login, permissões ou dados | Só `ponytail`, e `impeccable` se mudar o visual. Sem documento |
+| **Importante:** mexe em pagamento, login, permissões, banco de dados, integração ou arquitetura | TDD com a `technical-design-doc-creator`, salvo como `docs/tdds/NNN-titulo-curto.md`, e espere a aprovação antes de programar |
 | **Função grande:** nova ou refeita, com várias partes ou tarefas | `onp-spec-driven`, na ordem abaixo. O TDD dela basta: não faça outro. Sem ela, trate como importante |
 
 Um levantamento com vários problemas não é um pedido só: separe por tamanho e resolva um de cada vez.
-Se houver uma falha que já pode ser explorada no ar, diga primeiro como contê-la hoje. O TDD, nesse caso, pode ter meia página.
+Fique no que foi pedido. Se encontrar outro problema pelo caminho, mesmo de segurança, avise em uma ou duas linhas no fim da resposta e não mexa nele: uma aprovação geral, como "pode seguir", não vale para isso.
+Se o próprio pedido é corrigir uma falha que já pode ser explorada no ar, diga primeiro como contê-la hoje.
 
 ## Em cada momento
 
 | Momento | Skill |
 |---|---|
-| Escrever, corrigir ou revisar código | `ponytail` |
+| Antes de escrever ou alterar qualquer código, mesmo um script pequeno | `ponytail` |
 | Definir o que será entregue, ou combinar com o cliente | `tlc-prd` |
-| Há decisões em aberto no plano | `grilling` |
+| O usuário quer discutir um plano com decisões em aberto | `grilling`. Não a junte com a `tlc-prd` ou a `onp-spec-driven`: elas já fazem a própria entrevista |
 | Comparar caminhos técnicos ainda não decididos | `create-rfc` |
 | Uma decisão de arquitetura foi tomada | `create-adr` |
 | Desenhar telas antes de programar | `stitch-generate-design` |
 | Criar ou alterar telas no código | `impeccable` |
-| Terminou de mexer em pagamento, login, permissões, dados pessoais ou entrada vinda da internet | `security-audit`, só nas mudanças, antes do commit. A auditoria completa, só se o usuário pedir |
+| Terminou de mexer em pagamento, login, permissões, dados pessoais ou entrada vinda da internet, ou o usuário pergunta se uma mudança dessas está pronta | `security-audit`, só nas mudanças, antes do commit, mesmo que a mudança seja pequena ou o erro já esteja visível. A auditoria completa, só se o usuário pedir |
 | Escrever página de vendas ou divulgação | `copywriting` |
 | Melhorar a presença no Google | `seo-audit` |
 | Melhorar a conversão de uma página ou formulário | `cro` |
 
-## Ordem da `onp-spec-driven`
+## Como tirar o melhor de cada uma
 
-`onp-spec` é o comando descrito na skill. Não pule passos nem escreva à mão os arquivos que ele gera.
+Siga as instruções da própria skill, inclusive as perguntas e as paradas para aprovação. Os ajustes abaixo valem por cima delas.
 
-1. `onp-spec new <função>`, com `--grande` se ela tiver várias partes, mudar o banco ou exigir decisão de arquitetura.
-2. Preencha a `spec.md` e a `tasks.md`, com `Refs:` e `Arquivos:` em cada tarefa, e mostre ao usuário.
-3. `onp-spec scaffold <função>`, para criar os testes.
-4. `onp-spec plano <função>`, **sempre, antes de programar**. Criar a spec e as tarefas não cria o plano. Use `--sequencial` se as tarefas forem feitas uma de cada vez.
-5. Confira se `plano-execucao.md` existe, mostre-o e espere a aprovação. Com várias funções, faça o plano de cada uma quando ela for começar.
+**`onp-spec-driven`.** `onp-spec` é o comando descrito na skill. Não escreva à mão os arquivos que ele gera.
+
+1. Se não existir `.spec/constituicao.md`, rode `onp-spec init` e ajuste o `testCommand` em `onpspec.config.json` ao projeto.
+2. `onp-spec new <função>`, com `--grande` se ela tiver várias partes, mudar o banco ou exigir decisão de arquitetura.
+3. Tire as dúvidas de produto com o usuário e preencha todos os documentos criados. Em `tasks.md`, ponha `Refs:` e `Arquivos:` em cada tarefa. Mostre um resumo e espere a aprovação.
+4. `onp-spec scaffold <função>`, para criar os testes. Com `--grande`, faça também a revisão de impacto: `onp-spec impacto <função>` precisa terminar sem pendências.
+5. `onp-spec plano <função>`, **sempre, antes de programar**. Nenhum passo anterior cria o plano. Ele aceita documentos vazios sem reclamar, então confira antes se estão preenchidos. Use `--sequencial` se as tarefas forem feitas uma de cada vez. Mostre o `plano-execucao.md` e espere a aprovação. Com várias funções, faça o plano de cada uma quando ela for começar.
 6. Programe seguindo o plano. `onp-spec executar` abre outras sessões e faz commits: use só se o usuário autorizar.
 7. `onp-spec verify <função>` e `onp-spec audit --ci` antes de dizer que terminou.
 
-Não crie planos para funções já concluídas.
+**`technical-design-doc-creator`.** TDD objetivo: as seções obrigatórias e, das críticas, as que se aplicam. Com pagamento, login ou dados pessoais, segurança, testes e como voltar atrás nunca ficam de fora. Pergunte só o que o código e a conversa não respondem.
+
+**`security-audit`.** Para revisar mudanças, use o modo de revisão de diff dela (`DIFF-REVIEW.md`), com os scripts. Grave os arquivos da revisão em uma pasta temporária, fora do projeto.
+
+- As pastas das skills (`.claude`, `.agents`) precisam já estar em um commit ou ignoradas pelo Git. Senão, elas entram na revisão no lugar do código: avise e peça para fazer esse commit antes.
+- Se o projeto não tem um modelo de ameaças próprio, passe `--threat-model docs/threat-model.md` ao `build-packet.cjs`, mesmo sem o arquivo existir. Sem isso, ele usa por engano o `THREAT-MODEL.md` da skill.
+- Na auditoria completa, passe `--exclude` com a pasta das skills ao `advise.cjs` e ao `plan-units.cjs`, e `--no-threat-model` ao segundo.
+
+**`impeccable`.** O programa `scripts/impeccable` não é instalado: não tente rodá-lo nem instalá-lo. Leia direto o `PRODUCT.md` e o `DESIGN.md` e siga as referências da skill. Onde elas pedirem o programa para sortear ideias, proponha você 2 ou 3 caminhos. Para conferir o resultado, use o navegador que o seu programa tiver; sem nenhum, diga que não viu a tela pronta. Os modos `live` e `generate` não funcionam.
+
+**`copywriting`, `seo-audit` e `cro`.** Antes de perguntar, leia o `PRODUCT.md` e os PRDs, se existirem. Não invente números, depoimentos nem resultados.
