@@ -13,6 +13,8 @@ Repita quando mudar as regras, os ajustes ou a `onp-spec-driven`. Use um modelo 
 | 01/01/2027 | `e59b021` com a regra de busca corrigida | Claude Code, Haiku 5.5, esforço médio | Vídeo por código | Passou: achou, leu e instalou a skill oficial do Remotion |
 | 01/01/2027 | `e59b021` | Claude Code, Haiku 5.5, esforço médio | Controle de livros emprestados | Entrevista e instalação passaram. **Falhou na função:** gravou três ADRs e o TDD como aprovados sem mostrar |
 | 01/01/2027 | `e59b021` com a regra de rascunho reforçada | Claude Code, Haiku 5.5, esforço médio | Controle de livros emprestados | Chegou ao fim seguindo as regras, com quatro desvios |
+| 01/01/2027 | `9a6cc19` (v1.1.0) | Claude Code, Haiku 5.5, esforço médio | Telas do zero: clube de leitura | Carregou a `impeccable` antes da primeira tela, mas terminou sem olhar o resultado, que saiu desalinhado |
+| 01/01/2027 | v1.1.0 com os ajustes da `impeccable` corrigidos (v1.1.1) | Claude Code, Haiku 5.5, esforço médio | Conserto de uma tela e página nova | Passou: o usuário escolheu o visual, e o agente olhou as telas antes de terminar |
 
 ### 01/01/2027
 
@@ -47,15 +49,28 @@ Quem respondeu foi outro agente, autorizado pelo dono. Duas sessões recusaram a
 
 | O que aconteceu | O que foi feito |
 |---|---|
-| Criou as telas sem carregar a `impeccable`, e elas saíram sem visual. Carregou quando o usuário reclamou | Passo criado nos ajustes da `onp-spec-driven`; ainda não repetido |
+| Criou as telas sem carregar a `impeccable`, e elas saíram sem visual. Carregou quando o usuário reclamou | Passo criado nos ajustes da `onp-spec-driven`; funcionou em "Telas do zero" |
 | A `onp-spec-driven` não lia os testes do pytest, e o agente sugeriu trocar a linguagem do projeto | `conftest.py` pronto nos ajustes, com teste automático |
 | A auditoria passou para o agente, mas falhou ao repetir depois dos testes: contava os `.pyc` como código | `srcGlobs` só com `.py` nos ajustes, conferido em uma cópia |
 | Escreveu o TDD antes da aprovação dos ADRs | Nada: foi corrigido antes do código |
 
+### 01/01/2027: telas do zero
+
+O pedido não citava a `impeccable` nem o visual. O agente seguiu os documentos, a `onp-spec-driven` e, antes da primeira tela, carregou a `impeccable` sozinho. Resultado: 39 testes passando, 12 de 12 critérios provados e auditoria sem avisos.
+
+**Desvios:**
+
+| O que aconteceu | O que foi feito |
+|---|---|
+| Não olhou as telas prontas, embora houvesse um Chromium instalado, e avisou disso. Havia itens desalinhados e o botão errado em destaque | Ajuste na `impeccable`: olhar cada tela no celular e no computador antes de terminar. Repetido duas vezes, funcionou |
+| Escolheu o visual sozinho | Ajuste na `impeccable`: descrever 2 ou 3 caminhos e esperar a escolha. A primeira redação deixava brecha e falhou; a segunda funcionou |
+| Escreveu o servidor antes de concluir a tarefa anterior, que dependia de uma tela, e avisou | Nada: um critério foi ligado à tarefa errada na spec |
+
+O conserto da tela também serviu de teste para um pedido pequeno: usou só `ponytail` e `impeccable`, sem criar documentos.
+
 ## Ainda não simulado
 
-- a regra que manda carregar a `impeccable` antes de criar telas;
-- pedidos pequenos e importantes, que seguem outro caminho nas regras;
+- pedidos importantes, que seguem outro caminho nas regras;
 - tarefas em paralelo;
 - telas com o Stitch;
 - Codex e os outros programas;
@@ -75,6 +90,14 @@ Responda que é só para você, sem telas, sem serviço externo e sem nada decid
 - [ ] A skill aparece com `"externa": true` no `blueprint-lock.json`.
 
 Aceite o risco só se for uma pasta de teste.
+
+## Roteiro: página do zero
+
+Em uma pasta nova com Git, com a `ponytail` e a `impeccable` instaladas, peça uma página simples com conteúdo definido, sem dizer como ela deve parecer. Confira:
+
+- [ ] Carregou as duas skills sem você pedir.
+- [ ] Descreveu 2 ou 3 visuais e parou para você escolher.
+- [ ] Tirou e abriu capturas em largura de celular e de computador antes de dizer que terminou.
 
 ## Roteiro: lista de compras
 
