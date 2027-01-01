@@ -14,8 +14,9 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
+from datetime import date
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 CATALOGO = Path(__file__).resolve().parent.parent / "catalogo.json"
 REGRAS = CATALOGO.parent / "regras"
@@ -27,6 +28,7 @@ BUSCA = "https://skills.sh/api/search"
 # descuido, não fraude.
 IDADE_MINIMA = 7
 REVISAO = "blueprint-revisar-"
+CATALOGO_VELHO = 90  # dias desde a última revisão
 AUDITORES = ("ath", "socket", "snyk")
 RISCO_OK = {"safe", "low"}
 TENTATIVAS = 10
@@ -71,7 +73,7 @@ def carregar_externas(arquivo, catalogo):
         textos = [v for k, v in s.items() if k != "ignorar"] + (ignorar if isinstance(ignorar, list) else [None])
         if not all(isinstance(v, str) for v in textos):
             raise Erro(f"{nome}: ignorar precisa ser uma lista de textos, e os outros campos, texto")
-        externas[nome] = {"nota": "", **s, "externa": True, "revisao": "só pelo seu agente", "conflita_com": []}
+        externas[nome] = {"nota": "", **s, "externa": True, "revisao": "só pelo seu agente"}
     return externas
 
 
@@ -325,17 +327,22 @@ def gravar_regra(regra, harness, lock):
     print(f"[OK] regras em {arq}")
 
 
+def aviso_da_regra(regra, harness):
+    """Arquivo de instruções, o texto atual dele, a marca do aviso e o aviso inteiro."""
+    instrucoes = Path("GEMINI.md" if harness == "gemini" else "AGENTS.md")
+    atual = instrucoes.read_text(encoding="utf-8") if instrucoes.exists() else ""
+    marca = f"<!-- blueprint-{Path(regra).stem} -->"
+    linhas = f"{marca}\n{AVISOS[regra]}, leia e siga `{caminho_regra(regra, harness).as_posix()}`.\n"
+    return instrucoes, atual, marca, linhas
+
+
 def avisar_regra(regra, harness, alterar):
     """No Claude Code, a regra carrega sozinha. Nos demais, o arquivo de instruções aponta para ela."""
     if harness == "claude":
         return
-    arq = caminho_regra(regra, harness)
-    instrucoes = Path("GEMINI.md" if harness == "gemini" else "AGENTS.md")
-    atual = instrucoes.read_text(encoding="utf-8") if instrucoes.exists() else ""
-    marca = f"<!-- blueprint-{Path(regra).stem} -->"
+    instrucoes, atual, marca, linhas = aviso_da_regra(regra, harness)
     if marca in atual:
         return
-    linhas = f"{marca}\n{AVISOS[regra]}, leia e siga `{arq.as_posix()}`.\n"
     if not alterar:
         print(f"[PENDENTE] {instrucoes} não foi alterado. Para a regra valer, acrescente ao fim dele:\n{linhas}", end="")
         return
@@ -351,7 +358,16 @@ def regras_de(skills, nomes):
     return sorted(regras | {REGRA_GERAL}) if nomes else []
 
 
+def avisar_catalogo_velho():
+    revisado = date.fromisoformat(json.loads(CATALOGO.read_text(encoding="utf-8"))["revisado_em"])
+    dias = (date.today() - revisado).days
+    if dias > CATALOGO_VELHO:
+        print(f"[CATÁLOGO ANTIGO] revisado há {dias} dias. Repita o comando de instalação da blueprint "
+              "para ver se há uma versão nova.", file=sys.stderr)
+
+
 def cmd_listar(skills, args):
+    avisar_catalogo_velho()
     for nome, s in skills.items():
         s["instalada"] = destino(s, nome).exists()
     print(json.dumps(skills, indent=2, ensure_ascii=False))
@@ -425,10 +441,6 @@ def cmd_auditar(skills, args):
 def cmd_instalar(skills, args):
     nomes = escolher(skills, args.skills)
     aceitas = set(escolher(skills, args.aceitar_risco))
-    for nome in nomes:
-        choque = set(skills[nome]["conflita_com"]) & set(nomes)
-        if choque:
-            raise Erro(f"{nome} conflita com {', '.join(choque)}")
 
     existentes = [n for n in nomes if destino(skills[n], n).exists()]
     if existentes:
@@ -469,6 +481,7 @@ def mostrar_diferencas(atual, nova):
 
 def cmd_atualizar(skills, args):
     """Sem --aplicar, só mostra. O que foi editado só é trocado com --substituir."""
+    avisar_catalogo_velho()
     lock_arq = caminho_lock(args.harness)
     lock = ler_json(lock_arq)
     registradas = [n for n in lock if n != "_regras"]
@@ -583,6 +596,112 @@ def cmd_atualizar(skills, args):
     return 0
 
 
+def cmd_remover(skills, args):
+    """Sem --aplicar, só mostra. Só apaga o que a blueprint instalou e ninguém editou."""
+    lock_arq = caminho_lock(args.harness)
+    lock = ler_json(lock_arq)
+    # Os nomes viram caminhos a apagar: um registro adulterado não pode apontar para fora.
+    registradas = [n for n in lock if re.fullmatch(r"[a-z0-9-]+", n)]
+    if bool(args.skills) == args.tudo:
+        raise Erro("informe as skills a remover ou --tudo")
+    nomes = registradas if args.tudo else list(dict.fromkeys(args.skills))
+    fora = [n for n in nomes + args.apagar_editada if n not in registradas]
+    if fora:
+        raise Erro(f"não foi instalada pela blueprint neste projeto: {', '.join(fora)}")
+    padrao = {"pasta": ".claude" if args.harness == "claude" else ".agents"}
+    pastas = {n: destino(skills.get(n, padrao), n) for n in registradas}
+
+    saem = []
+    for nome in nomes:
+        pasta = pastas[nome]
+        if pasta.is_symlink():
+            print(f"[MANTIDA] {nome}: é um link para outra pasta")
+        elif not pasta.exists():
+            print(f"[REMOVER] {nome}: a pasta já não existe, falta só o registro")
+            saem.append(nome)
+        elif resumo(pasta) == lock[nome].get("resumo") or nome in args.apagar_editada:
+            print(f"[REMOVER] {nome}")
+            saem.append(nome)
+        else:
+            print(f"[MANTIDA] {nome}: foi editada no projeto. Para apagar mesmo assim: --apagar-editada {nome}")
+
+    # Uma regra sai quando nenhuma skill que fica precisa dela.
+    ficam = [n for n in registradas if n not in saem and pastas[n].exists()]
+    usadas = {Path(skills[n]["regras"]).name for n in ficam if "regras" in skills.get(n, {})}
+    usadas |= {REGRA_GERAL} if ficam else set()
+    regras = []
+    for regra, anterior in lock.get("_regras", {}).items():
+        if regra not in AVISOS or regra in usadas:
+            continue
+        arq = caminho_regra(regra, args.harness)
+        if arq.exists() and resumo(arq) != anterior:
+            print(f"[MANTIDA] {arq}: foi editada no projeto. Apague à mão se não precisar mais dela")
+        else:
+            print(f"[REMOVER] {arq}")
+            regras.append(regra)
+
+    if not args.aplicar:
+        print("Nada foi alterado. Use --aplicar para remover.")
+        return 0
+    for nome in saem:
+        if pastas[nome].exists():
+            shutil.rmtree(pastas[nome])
+        del lock[nome]
+        gravar_json(lock_arq, lock)
+    for regra in regras:
+        caminho_regra(regra, args.harness).unlink(missing_ok=True)
+        del lock["_regras"][regra]
+        gravar_json(lock_arq, lock)
+        if args.harness == "claude":
+            continue
+        instrucoes, atual, marca, linhas = aviso_da_regra(regra, args.harness)
+        if linhas in atual and args.alterar_instrucoes:
+            instrucoes.write_text(atual.replace("\n" + linhas if "\n" + linhas in atual else linhas, "", 1), encoding="utf-8")
+            print(f"[OK] aviso retirado de {instrucoes}")
+        elif marca in atual:
+            print(f"[PENDENTE] {instrucoes} não foi alterado. Apague dele o aviso que começa com {marca}")
+    if not lock.get("_regras", True):
+        del lock["_regras"]
+        gravar_json(lock_arq, lock)
+    if not lock:
+        lock_arq.unlink(missing_ok=True)
+    print("[OK] remoção concluída. Reinicie a sessão." if saem or regras else "Nada foi alterado.")
+    return 0
+
+
+def cmd_novidades(skills, args):
+    """Para quem mantém o catálogo: o que mudou na origem desde o commit revisado."""
+    versoes = {}
+    for harness in HARNESSES:
+        for nome, s in carregar(harness).items():
+            versoes[(s["repo"], s["commit"], s["caminho"])] = (nome, s.get("ignorar", []))
+    repos = sorted({(repo, commit) for repo, commit, _ in versoes})
+
+    def comparar(par):
+        repo, commit = par
+        linhas = []
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            git(tmp, "clone", "-q", "--bare", "--filter=blob:none", f"https://github.com/{repo}.git", "r")
+            r = Path(tmp) / "r"
+            for (rp, cm, caminho), (nome, ignorar) in versoes.items():
+                if (rp, cm) != par:
+                    continue
+                mudou = git(r, "diff", "--name-only", "--no-renames", commit, "HEAD", "--", caminho).splitlines()
+                mudou = [PurePosixPath(m.strip('"')) for m in mudou]
+                raiz = len(PurePosixPath(caminho).parts)
+                mudou = [m for m in mudou if not any(
+                    m.match(i.removeprefix("**/")) or "/".join(m.parts[raiz:]).startswith(f"{i}/") for i in ignorar)]
+                if mudou:
+                    linhas.append(f"[MUDOU] {nome}: {len(mudou)} arquivo(s) em {repo}/{caminho}\n"
+                                  f"    https://github.com/{repo}/compare/{commit[:12]}...HEAD")
+        return linhas
+
+    with ThreadPoolExecutor(max_workers=4) as grupo:
+        linhas = [linha for parte in grupo.map(comparar, repos) for linha in parte]
+    print("\n".join(linhas) or "[EM DIA] nenhuma skill do catálogo mudou na origem")
+    return 1 if linhas else 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--harness", choices=HARNESSES, help="padrão: claude, se instalada em .claude")
@@ -617,6 +736,16 @@ def main():
     u.add_argument("--alterar-instrucoes", action="store_true",
                    help="permite acrescentar o aviso das regras ao AGENTS.md ou GEMINI.md")
     u.set_defaults(f=cmd_atualizar)
+    d = sub.add_parser("remover", help="mostra o que sairia do projeto; só apaga com --aplicar")
+    d.add_argument("skills", nargs="*")
+    d.add_argument("--tudo", action="store_true", help="todas as skills e regras que a blueprint instalou")
+    d.add_argument("--aplicar", action="store_true")
+    d.add_argument("--apagar-editada", action="append", default=[], metavar="SKILL",
+                   help="apaga mesmo que tenha sido editada; as edições são perdidas")
+    d.add_argument("--alterar-instrucoes", action="store_true",
+                   help="permite retirar o aviso das regras do AGENTS.md ou GEMINI.md")
+    d.set_defaults(f=cmd_remover)
+    sub.add_parser("novidades", help="para manter o catálogo: o que mudou na origem das skills").set_defaults(f=cmd_novidades)
     args = p.parse_args()
     try:
         args.harness = descobrir_harness(args.harness)

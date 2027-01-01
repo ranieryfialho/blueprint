@@ -71,6 +71,12 @@ Repita o comando de instalação para receber a `blueprint` nova e digite `/blue
 
 O que você editou é mantido, a menos que você mande trocar. Skills de fora do catálogo só são atualizadas se você pedir: o agente precisa ler a versão nova antes. Em projetos preparados por uma versão sem essa função, ela não sabe o que foi editado: quando há novidade, mostra as diferenças e pergunta.
 
+Se o catálogo estiver há mais de 90 dias sem revisão, ela avisa.
+
+### Remover
+
+Digite `/blueprint` e peça para remover uma skill ou todas. Ela mostra o que sairia e espera a sua aprovação. Saem só as skills e regras que ela instalou; o que você editou fica, a menos que você mande apagar. Seus documentos, a chave do Stitch e a própria `blueprint` não são tocados.
+
 ### Diferenças entre os programas
 
 - `onp-spec-driven`: tem versão para Claude Code, Codex, Cursor, OpenCode e Antigravity. Nos outros, não é oferecida. No Cursor e no OpenCode, vai para `.cursor/skills/` e `.opencode/skills/`. No Cursor, o comando `executar` dela aprova comandos sem perguntar.
@@ -182,13 +188,15 @@ python3 .claude/skills/blueprint/scripts/blueprint.py instalar create-adr
 python3 .claude/skills/blueprint/scripts/blueprint.py atualizar
 python3 .claude/skills/blueprint/scripts/blueprint.py buscar remotion
 python3 .claude/skills/blueprint/scripts/blueprint.py revisar remotion-dev/skills remotion-best-practices
+python3 .claude/skills/blueprint/scripts/blueprint.py remover create-adr
+python3 .claude/skills/blueprint/scripts/blueprint.py novidades
 ```
 
 Fora do Claude Code, troque `.claude` por `.agents` e informe o programa antes do comando, como em `blueprint.py --harness codex listar`. Os valores aceitos são `claude`, `codex`, `cursor`, `opencode`, `antigravity`, `gemini` e `outro`.
 
 Se houver alerta e você decidir aceitá-lo, acrescente `--aceitar-risco <skill>` ao comando `instalar`. Fora do Claude Code, `--alterar-instrucoes` permite acrescentar o aviso ao `AGENTS.md` ou `GEMINI.md`; sem ele, o instalador só mostra a linha.
 
-O `atualizar` só mostra o que mudou. Para valer, acrescente `--aplicar`, e `--substituir <nome>` para trocar algo que você editou.
+O `atualizar` e o `remover` só mostram o que mudaria. Para valer, acrescente `--aplicar`. No `atualizar`, use também `--substituir <nome>` para trocar algo que você editou. O `novidades` é para quem mantém o catálogo: diz quais skills mudaram na origem desde a revisão.
 
 O `revisar` mostra a entrada a gravar em um arquivo JSON, que o `auditar`, o `instalar` e o `atualizar` recebem em `--externas <arquivo>`.
 

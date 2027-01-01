@@ -38,7 +38,7 @@ class Base(unittest.TestCase):
         os.chdir(self.projeto)
         self.addCleanup(os.chdir, antes)
         self.catalogo = self.tmp / "catalogo.json"
-        self.catalogo.write_text('{"skills": {}}', encoding="utf-8")
+        self.catalogo.write_text('{"revisado_em": "2099-01-01", "skills": {}}', encoding="utf-8")
         self.alertas = {}
         self.enterContext_(mock.patch.object(tempfile, "tempdir", str(temporarios)))
         self.enterContext_(mock.patch.object(blueprint, "CATALOGO", self.catalogo))
@@ -75,9 +75,9 @@ class Base(unittest.TestCase):
         return self.git("rev-parse", "HEAD")
 
     def por_no_catalogo(self, commit, **extra):
-        skill = {"repo": "a/b", "commit": commit, "caminho": "skills/x", "conflita_com": [],
+        skill = {"repo": "a/b", "commit": commit, "caminho": "skills/x",
                  "revisao": "completa", "nota": "", **extra}
-        self.catalogo.write_text(json.dumps({"skills": {"x": skill}}), encoding="utf-8")
+        self.catalogo.write_text(json.dumps({"revisado_em": "2099-01-01", "skills": {"x": skill}}), encoding="utf-8")
 
     def externas(self, **entradas):
         arq = self.tmp / "externas.json"
@@ -278,6 +278,81 @@ class Atualizar(Base):
         codigo, saida = self.rodar("atualizar", "blueprint-uso.md")
         self.assertEqual(codigo, 0, saida)
         self.assertNotIn("x\n", saida)
+
+
+class Remover(Base):
+    def setUp(self):
+        super().setUp()
+        self.por_no_catalogo(self.commit({"skills/x/SKILL.md": TEXTO}), regras="telas.md")
+
+    def projeto_vazio(self):
+        return [p for p in self.projeto.rglob("*") if p.is_file()] == []
+
+    def test_so_apaga_com_aplicar(self):
+        self.rodar("instalar", "x")
+        self.assertIn("[REMOVER] x", self.rodar("remover", "x")[1])
+        self.assertTrue(self.instalada().exists())
+        self.assertEqual(self.rodar("remover", "x", "--aplicar")[0], 0)
+        self.assertTrue(self.projeto_vazio())
+
+    def test_mantem_o_que_foi_editado(self):
+        self.rodar("instalar", "x")
+        (self.instalada() / "SKILL.md").write_text("meu", encoding="utf-8")
+        self.assertIn("[MANTIDA] x", self.rodar("remover", "--tudo", "--aplicar")[1])
+        self.assertTrue(self.instalada().exists())
+        self.assertTrue((self.projeto / ".claude/rules/blueprint-uso.md").exists())
+        self.rodar("remover", "--tudo", "--aplicar", "--apagar-editada", "x")
+        self.assertTrue(self.projeto_vazio())
+
+    def test_mantem_regra_editada_e_a_que_outra_skill_usa(self):
+        self.rodar("instalar", "x")
+        self.git("mv", "skills/x", "skills/y")
+        sha = self.commit({})
+        arq = self.externas(y={"repo": "a/b", "commit": sha, "caminho": "skills/y"})
+        self.assertEqual(self.rodar("instalar", "y", "--externas", arq, "--aceitar-risco", "y")[0], 0)
+        self.rodar("remover", "x", "--aplicar")
+        regras = self.projeto / ".claude/rules"
+        self.assertEqual([p.name for p in regras.iterdir()], ["blueprint-uso.md"])
+        (regras / "blueprint-uso.md").write_text("meu", encoding="utf-8")
+        self.rodar("remover", "y", "--aplicar")
+        self.assertFalse(self.instalada("y").exists())
+        self.assertTrue((regras / "blueprint-uso.md").exists())
+
+    def test_agents_md_volta_ao_que_era(self):
+        for texto in ("meu texto\n", "meu texto\n\n# fim\n"):
+            with self.subTest(texto):
+                (self.projeto / "AGENTS.md").write_text(texto, encoding="utf-8")
+                self.rodar("instalar", "x", "--alterar-instrucoes", harness="codex")
+                self.assertNotEqual((self.projeto / "AGENTS.md").read_text(encoding="utf-8"), texto)
+                self.rodar("remover", "x", "--aplicar", "--alterar-instrucoes", harness="codex")
+                self.assertEqual((self.projeto / "AGENTS.md").read_text(encoding="utf-8"), texto)
+
+    def test_nao_apaga_o_que_nao_instalou(self):
+        (self.instalada("minha")).mkdir(parents=True)
+        self.assertEqual(self.rodar("remover", "minha", "--aplicar")[0], 2)
+        fora = self.projeto / "importante"
+        fora.mkdir()
+        (self.projeto / ".claude/blueprint-lock.json").write_text('{"../../importante": {}}', encoding="utf-8")
+        self.rodar("remover", "--tudo", "--aplicar")
+        self.assertEqual(self.rodar("remover", "../../importante", "--aplicar", "--apagar-editada", "../../importante")[0], 2)
+        self.assertTrue(fora.exists())
+        self.assertTrue(self.instalada("minha").exists())
+
+
+class Catalogo(Base):
+    def test_novidades(self):
+        self.por_no_catalogo(self.commit({"skills/x/SKILL.md": TEXTO, "skills/x/scripts/a": ""}), ignorar=["scripts"])
+        self.commit({"outra/coisa": "", "skills/x/scripts/a": "mudou"})
+        self.assertEqual(self.rodar("novidades")[0], 0)
+        self.commit({"skills/x/SKILL.md": TEXTO + "novo"})
+        codigo, saida = self.rodar("novidades")
+        self.assertEqual(codigo, 1)
+        self.assertIn("[MUDOU] x: 1 arquivo", saida)
+
+    def test_avisa_catalogo_antigo(self):
+        self.assertNotIn("[CATÁLOGO ANTIGO]", self.rodar("listar")[1])
+        self.catalogo.write_text('{"revisado_em": "2020-01-01", "skills": {}}', encoding="utf-8")
+        self.assertIn("[CATÁLOGO ANTIGO]", self.rodar("listar")[1])
 
 
 class Textos(unittest.TestCase):

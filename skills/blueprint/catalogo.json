@@ -3,16 +3,16 @@
   "skills": {
     "grilling": {
       "repo": "mattpocock/skills", "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
-      "caminho": "skills/productivity/grilling", "prioridade": 1,
+      "caminho": "skills/productivity/grilling",
       "usar_quando": "Há decisões em aberto e vale questionar o plano antes de construir",
-      "evitar_quando": "Tarefa pequena e já definida", "conflita_com": [],
+      "evitar_quando": "Tarefa pequena e já definida",
       "revisao": "completa", "nota": "Só texto, sem código. O alerta médio do Snyk é porque ela manda o agente procurar fatos no projeto, onde pode haver texto de terceiros."
     },
     "onp-spec-driven": {
       "repo": "onovoprogramador/onp-spec-driven", "commit": "89320c05651af2250f2a87c7acd842115793d643",
-      "caminho": "skills/onp-spec-driven", "prioridade": 1,
+      "caminho": "skills/onp-spec-driven",
       "usar_quando": "Projeto médio ou grande, com 2 sinais de tamanho ou mais: gera PRD, ADR, TDD, spec e tarefas com verificação por testes",
-      "evitar_quando": "Projeto pequeno, com 0 ou 1 sinal. Já gerar um TDD não é motivo para deixá-la de fora", "conflita_com": [],
+      "evitar_quando": "Projeto pequeno, com 0 ou 1 sinal. Já gerar um TDD não é motivo para deixá-la de fora",
       "ajustes": "onp-spec-driven.md",
       "revisao": "completa",
       "nota": "O código não acessa a internet. Ela executa os comandos definidos em onpspec.config.json, então não a use em um projeto clonado de quem você não confia. O comando executar abre outras sessões do agente com edição automática, cria pastas ao lado do projeto e faz commits. O alerta crítico do Snyk trata do uso com o Cursor. O do Socket é uma falha de baixa gravidade em um trecho que não é usado.",
@@ -37,45 +37,45 @@
     },
     "tlc-prd": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
-      "caminho": "packages/skills-catalog/skills/(development)/tlc-prd", "prioridade": 1,
+      "caminho": "packages/skills-catalog/skills/(development)/tlc-prd",
       "usar_quando": "Sempre em projeto médio ou grande: PRD do projeto inteiro, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando é para um cliente ou outra pessoa precisa aprovar, ou quando o problema ou o público não está claro",
-      "evitar_quando": "Projeto pequeno, sem cliente ou aprovador, com problema e público já claros", "conflita_com": [],
+      "evitar_quando": "Projeto pequeno, sem cliente ou aprovador, com problema e público já claros",
       "regras": "documentos.md",
       "ajustes": "documentos.md",
       "revisao": "completa", "nota": "Só texto, sem código. O alerta médio do Snyk é porque ela pode ler reclamações ou chamados escritos por terceiros, que poderiam conter instruções maliciosas."
     },
     "create-rfc": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
-      "caminho": "packages/skills-catalog/skills/(creation)/create-rfc", "prioridade": 1,
+      "caminho": "packages/skills-catalog/skills/(creation)/create-rfc",
       "usar_quando": "Há mais de um caminho técnico e falta decidir",
-      "evitar_quando": "A arquitetura já está decidida", "conflita_com": [],
+      "evitar_quando": "A arquitetura já está decidida",
       "regras": "documentos.md",
       "ajustes": "documentos.md",
       "revisao": "completa", "nota": "Só texto, sem código."
     },
     "create-adr": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
-      "caminho": "packages/skills-catalog/skills/(creation)/create-adr", "prioridade": 1,
+      "caminho": "packages/skills-catalog/skills/(creation)/create-adr",
       "usar_quando": "Sempre em projeto médio ou grande, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando uma decisão de arquitetura precisa ficar registrada",
-      "evitar_quando": "Projeto pequeno sem decisão de arquitetura a registrar", "conflita_com": [],
+      "evitar_quando": "Projeto pequeno sem decisão de arquitetura a registrar",
       "regras": "documentos.md",
       "ajustes": "documentos.md",
       "revisao": "completa", "nota": "Só texto, sem código. Serve para decisões do projeto inteiro. A onp-spec-driven exige um ADR próprio em cada função grande."
     },
     "technical-design-doc-creator": {
       "repo": "tech-leads-club/agent-skills", "commit": "790fa0e270b08398d381de1d759c1883d7daf810",
-      "caminho": "packages/skills-catalog/skills/(creation)/create-technical-design-doc", "prioridade": 1,
+      "caminho": "packages/skills-catalog/skills/(creation)/create-technical-design-doc",
       "usar_quando": "Sempre, em qualquer tamanho: é a skill padrão para escrever o TDD, inclusive junto com a onp-spec-driven. Só as seções opcionais variam com o tamanho do projeto",
-      "evitar_quando": "Só se o usuário pedir para tirar", "conflita_com": [],
+      "evitar_quando": "Só se o usuário pedir para tirar",
       "regras": "documentos.md",
       "ajustes": "documentos.md",
       "revisao": "completa", "nota": "Só texto, sem código. Também pode ser acionada quando se pede um RFC. Serve para o TDD do projeto inteiro. A onp-spec-driven exige um TDD próprio em cada função grande."
     },
     "impeccable": {
       "repo": "pbakaus/impeccable", "commit": "64226fb4a133cf6417b60fba6d69988aa6df2570",
-      "caminho": ".claude/skills/impeccable", "prioridade": 1,
+      "caminho": ".claude/skills/impeccable",
       "usar_quando": "O projeto tem telas: é o padrão para interface",
-      "evitar_quando": "Não há interface", "conflita_com": [],
+      "evitar_quando": "Não há interface",
       "ignorar": ["scripts"],
       "versoes": {"outro": {"caminho": ".agents/skills/impeccable", "ignorar": ["scripts", "agents"]}},
       "ajustes": "impeccable.md",
@@ -84,9 +84,9 @@
     },
     "stitch-generate-design": {
       "repo": "google-labs-code/stitch-skills", "commit": "5f0a59a4b58fd4e1eac60b95447bfb8005412902",
-      "caminho": "plugins/stitch-design/skills/generate-design", "prioridade": 1,
+      "caminho": "plugins/stitch-design/skills/generate-design",
       "usar_quando": "O projeto tem telas e o usuário quer desenhá-las no Google Stitch antes de programar, com ou sem imagem de referência. Funciona junto com a impeccable, que cuida da interface no código",
-      "evitar_quando": "Não há interface, ou o usuário não quer usar o Stitch ou não pode enviar o projeto ao Google", "conflita_com": [],
+      "evitar_quando": "Não há interface, ou o usuário não quer usar o Stitch ou não pode enviar o projeto ao Google",
       "regras": "telas.md", "script": "stitch.py", "auditoria": "stitch::generate-design",
       "ajustes": "stitch-generate-design.md",
       "revisao": "completa",
@@ -94,16 +94,16 @@
     },
     "ponytail": {
       "repo": "DietrichGebert/ponytail", "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
-      "caminho": "skills/ponytail", "prioridade": 1,
+      "caminho": "skills/ponytail",
       "usar_quando": "Sempre, em qualquer tamanho: mantém o código o mais simples possível",
-      "evitar_quando": "Só se o usuário pedir para tirar", "conflita_com": [],
+      "evitar_quando": "Só se o usuário pedir para tirar",
       "revisao": "completa", "nota": "Só texto, sem código."
     },
     "security-audit": {
       "repo": "cloudflare/security-audit-skill", "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
-      "caminho": "skills/security-audit", "prioridade": 2,
+      "caminho": "skills/security-audit",
       "usar_quando": "Há login, dados pessoais, pagamentos ou exposição à internet",
-      "evitar_quando": "Script local sem dados sensíveis", "conflita_com": [],
+      "evitar_quando": "Script local sem dados sensíveis",
       "ignorar": ["delegate", "examples", "diff-review/examples", "unit-review/examples", "**/*.test.cjs"],
       "ajustes": "security-audit.md",
       "revisao": "completa",
@@ -111,23 +111,23 @@
     },
     "copywriting": {
       "repo": "coreyhaines31/marketingskills", "commit": "d3b099b796bec74814e87504fb1ed5bd3bb7f186",
-      "caminho": "skills/copywriting", "prioridade": 2,
+      "caminho": "skills/copywriting",
       "usar_quando": "Há página de vendas ou textos de divulgação",
-      "evitar_quando": "Sistema interno", "conflita_com": [],
+      "evitar_quando": "Sistema interno",
       "revisao": "completa", "nota": "Só texto, sem código."
     },
     "seo-audit": {
       "repo": "coreyhaines31/marketingskills", "commit": "d3b099b796bec74814e87504fb1ed5bd3bb7f186",
-      "caminho": "skills/seo-audit", "prioridade": 2,
+      "caminho": "skills/seo-audit",
       "usar_quando": "O site precisa ser encontrado em buscadores",
-      "evitar_quando": "Sistema fechado por login", "conflita_com": [],
+      "evitar_quando": "Sistema fechado por login",
       "revisao": "completa", "nota": "Só texto. Lê páginas da internet e sugere ferramentas externas, como o Lighthouse via npx sem versão travada."
     },
     "cro": {
       "repo": "coreyhaines31/marketingskills", "commit": "d3b099b796bec74814e87504fb1ed5bd3bb7f186",
-      "caminho": "skills/cro", "prioridade": 2,
+      "caminho": "skills/cro",
       "usar_quando": "Uma página ou formulário precisa converter mais visitantes",
-      "evitar_quando": "Ainda não há página no ar ou planejada", "conflita_com": [],
+      "evitar_quando": "Ainda não há página no ar ou planejada",
       "revisao": "completa", "nota": "Tem um script que conta palavras, sem acesso à internet."
     }
   }
