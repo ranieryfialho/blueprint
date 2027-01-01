@@ -21,7 +21,7 @@ Antes do primeiro pedido importante ou função grande, veja o que já existe em
 Duas condições, sem exceção:
 
 - **Cada documento é criado pela skill da tabela:** carregue-a antes de escrever e siga o processo dela. Não escreva à mão, não copie o que a `onp-spec-driven` gerou e não use o modelo de outra skill.
-- **Cada documento precisa da aprovação do usuário.** Depois de gravar, mostre o caminho e um resumo e pergunte. Enquanto não houver o sim, ele é rascunho: não crie os que dependem dele, não especifique e não programe. Um "pode seguir" dado antes de o documento existir não o aprova. Vários ADRs podem ser aprovados juntos: grave todos, mostre uma lista com a decisão de cada um e pergunte, em uma vez só, quais ele aprova, ajusta ou recusa.
+- **Cada documento precisa da aprovação do usuário.** Depois de gravar, mostre o caminho e um resumo e pergunte. Enquanto não houver o sim, ele é rascunho: não crie os que dependem dele, não especifique e não programe. Um "pode seguir" dado antes de o documento existir não o aprova. O status escrito no documento acompanha isso: só vira aprovado depois do sim, e assim que ele vier, antes do próximo passo. Vários ADRs podem ser aprovados juntos: grave todos, mostre uma lista com a decisão de cada um e pergunte, em uma vez só, quais ele aprova, ajusta ou recusa.
 
 Se um documento já existe sem ter passado por isso, diga ao usuário e ofereça revê-lo com a skill.
 
