@@ -4,6 +4,6 @@
   - `tlc-prd`: é a exceção ao "não se aplica", porque o modelo dela manda omitir a seção sem conteúdo.
 - A `ponytail` vale para o código. Ela não encurta documentos.
 - Pergunte só o que o código e a conversa não respondem.
-- Grave o documento como arquivo, na pasta e com o nome da regra `blueprint-documentos.md`, mesmo que a skill só o mostre na conversa ou ofereça publicar em outro lugar.
+- Grave o documento como arquivo, na pasta e com o nome da regra `blueprint-documentos.md`, mesmo que a skill só o mostre na conversa, use outra pasta (como `.prd/`) ou ofereça publicar em outro lugar. Escreva também os títulos e rótulos no idioma da conversa, mesmo que o modelo os traga em inglês.
 - Ordem, quando houver mais de um: PRD (o que e por quê), RFC (comparar caminhos), ADR (decisão tomada), TDD (como construir). Faça só os necessários e ligue cada um aos anteriores.
 - Antes de pedir aprovação, confira o documento item por item na lista de verificação da skill e complete o que faltar. Depois mostre o caminho e um resumo, e espere o sim do usuário. Vários ADRs podem ser apresentados juntos, em uma lista.

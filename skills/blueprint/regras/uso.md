@@ -21,7 +21,7 @@ Antes do primeiro pedido importante ou função grande, veja o que já existe em
 Duas condições, sem exceção:
 
 - **Cada documento é criado pela skill da tabela:** carregue-a antes de escrever e siga o processo dela. Não escreva à mão, não copie o que a `onp-spec-driven` gerou e não use o modelo de outra skill.
-- **Cada documento precisa da aprovação do usuário.** Depois de gravar, mostre o caminho e um resumo e pergunte. Enquanto não houver o sim, ele é rascunho: não crie os que dependem dele, não especifique e não programe. Um "pode seguir" dado antes de o documento existir não o aprova. O status escrito no documento acompanha isso: só vira aprovado depois do sim, e assim que ele vier, antes do próximo passo. Vários ADRs podem ser aprovados juntos: grave todos, mostre uma lista com a decisão de cada um e pergunte, em uma vez só, quais ele aprova, ajusta ou recusa.
+- **Cada documento precisa da aprovação do usuário.** Depois de gravar, mostre o caminho e um resumo e pergunte. Enquanto não houver o sim, ele é rascunho: não crie os que dependem dele, não especifique e não programe. Um "pode seguir" dado antes de o documento existir não o aprova. **Todo documento nasce como rascunho** (no ADR, "Proposto"). Nunca o grave já aprovado, nem com uma autorização geral para aprovar ou seguir: o usuário precisa ver aquele documento pronto e responder. Mostre, pergunte e **encerre a resposta ali**. Só depois do sim mude o status, antes do próximo passo. Vários ADRs podem ser aprovados juntos: grave todos, mostre uma lista com a decisão de cada um e pergunte, em uma vez só, quais ele aprova, ajusta ou recusa.
 
 Se um documento já existe sem ter passado por isso, diga ao usuário e ofereça revê-lo com a skill.
 
@@ -61,7 +61,7 @@ Skill instalada que não aparece aqui, como as de fora do catálogo: use-a quand
 
 ## Ao usar uma skill
 
-Siga as instruções dela, inclusive as perguntas e as paradas para aprovação. Os "Ajustes da blueprint", no começo de algumas, valem por cima do resto.
+Siga as instruções dela, inclusive as perguntas e as paradas para aprovação. Os "Ajustes da blueprint", no começo de algumas, valem por cima do resto. Se ela citar um arquivo que não existe na pasta dela, ele ficou de fora na instalação: siga sem ele e não o baixe.
 
 **Para continuar uma função que já está em `.spec/features/`, mesmo em outra sessão, carregue a `onp-spec-driven` de novo** e siga os ajustes dela. Sempre: perguntar como executar, gerar o plano antes de programar e só dizer que terminou com todos os testes do projeto, o `verify` e o `audit --ci` passando.
 

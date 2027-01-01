@@ -8,9 +8,11 @@ import re
 import subprocess
 import sys
 import tempfile
+import textwrap
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -257,6 +259,29 @@ class Atualizar(Base):
         self.assertEqual((self.instalada() / "SKILL.md").read_text(encoding="utf-8"), "meu")
         self.rodar("atualizar", "--aplicar", "--substituir", "x")
         self.assertIn("novo", (self.instalada() / "SKILL.md").read_text(encoding="utf-8"))
+
+    def test_conftest_dos_ajustes_mostra_cada_teste_em_tap(self):
+        texto = (SKILL / "ajustes" / "onp-spec-driven.md").read_text(encoding="utf-8")
+        modulo = {}
+        exec(textwrap.dedent(re.search(r"```python\n(.*?)```", texto, re.S)[1]), modulo)
+
+        def relato(doc, resultado, quando="call"):
+            item = SimpleNamespace(obj=SimpleNamespace(__doc__=doc), name="test_x", user_properties=[])
+            modulo["pytest_itemcollected"](item)
+            return SimpleNamespace(user_properties=item.user_properties, when=quando, **{
+                r: r == resultado for r in ("passed", "failed", "skipped")})
+
+        linhas = []
+        modulo["pytest_terminal_summary"](SimpleNamespace(write_line=linhas.append, stats={
+            "": [relato("AC-001: a @spec:AC-001", "passed", "setup")],
+            "passed": [relato("\n    AC-001: a @spec:AC-001\n    resto", "passed"), relato(None, "passed")],
+            "error": [relato("AC-002: b @spec:AC-002", "failed", "setup")],
+            "skipped": [relato("AC-003: c @spec:AC-003", "skipped", "setup")],
+            "warnings": [SimpleNamespace(message="aviso")],
+        }))
+        self.assertEqual(linhas, [
+            "ok 1 - AC-001: a @spec:AC-001", "ok 2 - test_x",
+            "not ok 3 - AC-002: b @spec:AC-002", "ok 4 - AC-003: c @spec:AC-003 # SKIP"])
 
     def test_ajustes_entram_apos_o_cabecalho_e_sao_atualizados(self):
         pasta = self.tmp / "ajustes"

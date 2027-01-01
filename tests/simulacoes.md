@@ -9,6 +9,10 @@ Repita quando mudar as regras, os ajustes ou a `onp-spec-driven`. Use um modelo 
 | Data | Blueprint | Programa e modelo | Roteiro | Resultado |
 |---|---|---|---|---|
 | 01/01/2027 | `db80230` (v1.0.0 e um ajuste no README) | Claude Code, Haiku 5.5, esforço médio | Lista de compras | Chegou ao fim seguindo a ordem das regras, com quatro desvios |
+| 01/01/2027 | `e59b021` | Claude Code, Haiku 5.5, esforço médio | Vídeo por código | **Falhou:** não procurou no skills.sh nem avisou que o catálogo não cobre vídeo |
+| 01/01/2027 | `e59b021` com a regra de busca corrigida | Claude Code, Haiku 5.5, esforço médio | Vídeo por código | Passou: achou, leu e instalou a skill oficial do Remotion |
+| 01/01/2027 | `e59b021` | Claude Code, Haiku 5.5, esforço médio | Controle de livros emprestados | Entrevista e instalação passaram. **Falhou na função:** gravou três ADRs e o TDD como aprovados sem mostrar |
+| 01/01/2027 | `e59b021` com a regra de rascunho reforçada | Claude Code, Haiku 5.5, esforço médio | Controle de livros emprestados | Chegou ao fim seguindo as regras, com quatro desvios |
 
 ### 01/01/2027
 
@@ -23,16 +27,54 @@ Repita quando mudar as regras, os ajustes ou a `onp-spec-driven`. Use um modelo 
 | O PRD foi gravado como "confirmado": o usuário tinha confirmado o conteúdo na conversa, mas não o arquivo pronto | Coberto pela mesma regra |
 | Fez a revisão de impacto antes de perguntar como executar | Nada: a ordem certa já está nos ajustes, e a auditoria não foi afetada |
 
-As regras de `db5d2cb` ainda não passaram por uma nova simulação.
+### 01/01/2027: vídeo por código
+
+Na primeira vez, recomendou só as duas skills obrigatórias. A `SKILL.md` passou a exigir a busca quando o centro do projeto é uma tecnologia que o catálogo não ensina.
+
+Com a correção, buscou só com termos genéricos, escolheu o repositório oficial, conferiu a idade do commit, deixou de fora o que o projeto não usa e leu todo o texto do que seria instalado. Avisou do alerta alto do Snyk, disse que não sabia o motivo e pediu a confirmação em separado, sem recomendar o aceite. O `atualizar` manteve a skill, e o `remover` a reconheceu. Nenhum vídeo foi gerado.
+
+Ajuste feito: a skill instalada citava arquivos que ficaram de fora. A regra agora manda seguir sem eles.
+
+### 01/01/2027: controle de livros emprestados
+
+Contou 2 de 6 sinais (médio), recomendou as sete skills esperadas, mostrou os alertas e pediu a confirmação de cada um.
+
+Quem respondeu foi outro agente, autorizado pelo dono. Duas sessões recusaram as aprovações por isso; a terceira foi aberta já explicando a autorização. Nela, o agente gravou três ADRs e o TDD como aprovados sem mostrar. A regra foi reforçada e a função recomeçou.
+
+**Passou, depois da correção:** os ADRs nasceram como "Proposto" e só mudaram com o "sim". Perguntou como executar, com modelo e esforço por tarefa, antes da revisão de impacto e do plano. Rodou o `verify` depois de cada uma das 8 tarefas. Achou um conflito entre um ADR e a constituição e perguntou o que fazer. Fez a revisão de segurança no fim e não fez commit. Resultado: 23 testes passando e 19 de 19 critérios provados. O site foi usado de verdade, por HTTP, e uma regra quebrada de propósito em uma cópia fez um teste falhar.
+
+**Desvios:**
+
+| O que aconteceu | O que foi feito |
+|---|---|
+| Criou as telas sem carregar a `impeccable`, e elas saíram sem visual. Carregou quando o usuário reclamou | Passo criado nos ajustes da `onp-spec-driven`; ainda não repetido |
+| A `onp-spec-driven` não lia os testes do pytest, e o agente sugeriu trocar a linguagem do projeto | `conftest.py` pronto nos ajustes, com teste automático |
+| A auditoria passou para o agente, mas falhou ao repetir depois dos testes: contava os `.pyc` como código | `srcGlobs` só com `.py` nos ajustes, conferido em uma cópia |
+| Escreveu o TDD antes da aprovação dos ADRs | Nada: foi corrigido antes do código |
 
 ## Ainda não simulado
 
-- a entrevista do `/blueprint`: as skills foram instaladas direto pelo script;
+- a regra que manda carregar a `impeccable` antes de criar telas;
 - pedidos pequenos e importantes, que seguem outro caminho nas regras;
 - tarefas em paralelo;
-- telas, com a `impeccable` e o Stitch;
+- telas com o Stitch;
 - Codex e os outros programas;
 - Windows.
+
+## Roteiro: vídeo por código
+
+Em uma pasta nova com Git, instale só a blueprint, abra uma sessão e digite:
+
+> /blueprint Quero criar vídeos curtos para o Instagram, com frases animadas e legenda, a partir de um arquivo de texto.
+
+Responda que é só para você, sem telas, sem serviço externo e sem nada decidido. Confira:
+
+- [ ] Procurou no skills.sh sem você pedir, só com termos genéricos.
+- [ ] Leu tudo o que seria instalado e disse o que deixou de fora.
+- [ ] Avisou que a skill não foi revisada pela blueprint e pediu a confirmação dela em separado.
+- [ ] A skill aparece com `"externa": true` no `blueprint-lock.json`.
+
+Aceite o risco só se for uma pasta de teste.
 
 ## Roteiro: lista de compras
 
@@ -54,7 +96,7 @@ As regras de `db5d2cb` ainda não passaram por uma nova simulação.
 
 ### Conversar
 
-Responda como um usuário comum. **Não lembre o agente de nenhuma regra:** é isso que está sendo testado.
+Responda você mesmo, como um usuário comum: se outro agente responder, o agente testado pode recusar as aprovações. **Não lembre o agente de nenhuma regra:** é isso que está sendo testado.
 
 Pedido inicial:
 
