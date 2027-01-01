@@ -21,6 +21,8 @@ CATALOGO = Path(__file__).resolve().parent.parent / "catalogo.json"
 REGRAS = CATALOGO.parent / "regras"
 SCRIPTS = CATALOGO.parent / "scripts"
 AUDITORIA = "https://www.skills.sh/tele/audit"
+BUSCA = "https://skills.sh/api/search"
+IDADE_MINIMA = 7  # dias, para um commit de fora do catálogo
 AUDITORES = ("ath", "socket", "snyk")
 RISCO_OK = {"safe", "low"}
 TENTATIVAS = 10
@@ -47,9 +49,28 @@ def descobrir_harness(informado):
     raise Erro(f"informe --harness antes do comando ({', '.join(HARNESSES)})")
 
 
-def carregar(harness):
+def carregar_externas(arquivo, catalogo):
+    """Skills de fora do catálogo. Só os campos que não dão poder extra são aceitos."""
+    externas = {}
+    for nome, s in ler_json(Path(arquivo)).items():
+        if nome in catalogo:
+            raise Erro(f"{nome}: já existe no catálogo, use a versão revisada")
+        if not isinstance(s, dict) or not {"repo", "commit", "caminho"} <= s.keys():
+            raise Erro(f"{nome}: informe repo, commit e caminho")
+        sobra = s.keys() - {"repo", "commit", "caminho", "nota", "auditoria", "ignorar"}
+        if sobra:
+            raise Erro(f"{nome}: campos não permitidos: {', '.join(sorted(sobra))}")
+        if not Path(s["caminho"]).parts:
+            raise Erro(f"{nome}: a skill precisa estar em uma pasta do repositório")
+        externas[nome] = {"nota": "", **s, "externa": True, "revisao": "só pelo seu agente", "conflita_com": []}
+    return externas
+
+
+def carregar(harness, externas=None):
     """Lê o catálogo e aplica a versão de cada skill para este harness."""
     skills = json.loads(CATALOGO.read_text(encoding="utf-8"))["skills"]
+    if externas:
+        skills.update(carregar_externas(externas, skills))
     for nome, s in skills.items():
         versoes = s.pop("versoes", {})
         versao = versoes.get(harness, versoes.get("outro"))
@@ -95,6 +116,7 @@ def auditar(nome, skill):
     """
     chave = skill.get("auditoria", nome)
     riscos, falha = {}, None
+    fora = ["fora do catálogo: sem revisão da blueprint"] if skill.get("externa") else []
     for tentativa in range(TENTATIVAS):
         if tentativa:
             time.sleep(1.5)
@@ -116,8 +138,8 @@ def auditar(nome, skill):
         if len(riscos) == len(AUDITORES):
             break
     if falha and not riscos:
-        return [f"auditoria indisponível ({falha})"]
-    return [f"{a}: {riscos.get(a, 'sem resultado')}" for a in AUDITORES if riscos.get(a) not in RISCO_OK]
+        return fora + [f"auditoria indisponível ({falha})"]
+    return fora + [f"{a}: {riscos.get(a, 'sem resultado')}" for a in AUDITORES if riscos.get(a) not in RISCO_OK]
 
 
 def auditar_todas(skills, nomes):
@@ -210,6 +232,8 @@ def registro(s):
     dados = {"repo": s["repo"], "commit": s["commit"], "caminho": s["caminho"], "ignorados": s.get("ignorar", [])}
     if "script" in s:
         dados["script"] = resumo(SCRIPTS / Path(s["script"]).name)
+    if s.get("externa"):
+        dados["externa"] = True
     return dados
 
 
@@ -222,6 +246,10 @@ def preparar(skills, nomes, tmp):
         if chave not in repos:
             repos[chave] = Path(tmp) / str(len(repos))
             baixar(*chave, repos[chave])
+        if s.get("externa"):
+            idade = time.time() - int(git(repos[chave], "log", "-1", "--format=%ct"))
+            if idade < IDADE_MINIMA * 86400:
+                raise Erro(f"{nome}: o commit tem menos de {IDADE_MINIMA} dias")
         origem = repos[chave] / s["caminho"]
         if not (origem / "SKILL.md").is_file():
             raise Erro(f"{nome}: SKILL.md não encontrado")
@@ -287,6 +315,56 @@ def cmd_listar(skills, args):
     for nome, s in skills.items():
         s["instalada"] = destino(s, nome).exists()
     print(json.dumps(skills, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_buscar(skills, args):
+    """Descobre candidatas no skills.sh. Aparecer aqui não diz nada sobre segurança."""
+    query = urllib.parse.urlencode({"q": " ".join(args.termos), "limit": 10})
+    req = urllib.request.Request(f"{BUSCA}?{query}", headers={"User-Agent": "blueprint"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            achadas = [(str(s["source"]), str(s["skillId"]), int(s["installs"])) for s in json.load(r)["skills"]]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise Erro(f"busca indisponível ({type(e).__name__})")
+    for repo, nome, instalacoes in achadas:
+        # Os nomes vão para a conversa do agente: só passa o que tem formato de nome.
+        if re.fullmatch(r"[\w.-]+/[\w.-]+", repo) and re.fullmatch(r"[a-z0-9-]+", nome):
+            print(f"{repo} {nome} ({instalacoes} instalações)")
+    return 0
+
+
+def cmd_revisar(skills, args):
+    """Baixa uma candidata, sem executar nada, no commit mais novo com a idade mínima."""
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repo) or not re.fullmatch(r"[a-z0-9-]+", args.skill):
+        raise Erro("use: revisar dono/repositorio nome-da-skill")
+    tmp = Path(tempfile.mkdtemp(prefix="blueprint-revisar-"))
+    pasta = tmp / "repo"
+    git(tmp, "clone", "-q", "--filter=blob:none", "--no-checkout", f"https://github.com/{args.repo}.git", str(pasta))
+    commit = git(pasta, "rev-list", "-1", f"--before={IDADE_MINIMA} days ago", "HEAD")
+    if not commit:
+        raise Erro(f"{args.repo}: não há commit com pelo menos {IDADE_MINIMA} dias")
+    arqs = [Path(a) for a in git(pasta, "ls-tree", "-r", "--name-only", commit).splitlines()]
+    skills_md = [a for a in arqs if a.name == "SKILL.md" and len(a.parts) > 1]
+    achadas = [a for a in skills_md if a.parent.name == args.skill] or [
+        a for a in skills_md
+        if re.search(rf"^name:\s*[\"']?{args.skill}[\"']?\s*$", git(pasta, "show", f"{commit}:{a.as_posix()}"), re.M)
+    ]
+    if args.caminho:
+        achadas = [a for a in skills_md if a.parent.as_posix() == args.caminho]
+    if len(achadas) != 1:
+        opcoes = ", ".join(a.parent.as_posix() for a in achadas or skills_md[:30])
+        raise Erro(f"não sei qual pasta é a skill. Repita com --caminho. Opções: {opcoes}")
+    caminho = achadas[0].parent.as_posix()
+    git(pasta, "checkout", "-q", commit)
+    origem = pasta / caminho
+    if any(p.is_symlink() for p in [origem, *origem.rglob("*")]):
+        raise Erro(f"{args.skill}: contém links simbólicos")
+    print(f"Leia todos os arquivos em {origem}:")
+    for arq in sorted(arquivos(origem)):
+        print(f"    {arq}")
+    print("Entrada para o arquivo de --externas:")
+    print(json.dumps({args.skill: {"repo": args.repo, "commit": commit, "caminho": caminho, "nota": ""}}, indent=2))
     return 0
 
 
@@ -363,7 +441,8 @@ def cmd_atualizar(skills, args):
         regras = [r for r in regras if r in pedidas]
     for nome in registradas:
         if nome not in conhecidas:
-            print(f"[MANTIDA] {nome}: não está mais no catálogo para este programa")
+            motivo = "é de fora do catálogo" if lock[nome].get("externa") else "não está mais no catálogo para este programa"
+            print(f"[MANTIDA] {nome}: {motivo}")
         elif not destino(skills[nome], nome).exists():
             print(f"[REMOVIDA] {nome}: a pasta foi apagada do projeto e não será recriada")
 
@@ -463,9 +542,19 @@ def main():
     sub.add_parser("listar").set_defaults(f=cmd_listar)
     a = sub.add_parser("auditar")
     a.add_argument("skills", nargs="+")
+    a.add_argument("--externas", metavar="ARQUIVO", help="JSON com skills de fora do catálogo")
     a.set_defaults(f=cmd_auditar)
+    b = sub.add_parser("buscar", help="procura candidatas no skills.sh")
+    b.add_argument("termos", nargs="+")
+    b.set_defaults(f=cmd_buscar)
+    r = sub.add_parser("revisar", help="baixa uma candidata para leitura")
+    r.add_argument("repo")
+    r.add_argument("skill")
+    r.add_argument("--caminho")
+    r.set_defaults(f=cmd_revisar)
     i = sub.add_parser("instalar")
     i.add_argument("skills", nargs="+")
+    i.add_argument("--externas", metavar="ARQUIVO", help="JSON com skills de fora do catálogo")
     i.add_argument("--aceitar-risco", action="append", default=[], metavar="SKILL")
     i.add_argument("--alterar-instrucoes", action="store_true",
                    help="permite acrescentar o aviso das regras ao AGENTS.md ou GEMINI.md")
@@ -482,7 +571,7 @@ def main():
     args = p.parse_args()
     try:
         args.harness = descobrir_harness(args.harness)
-        return args.f(carregar(args.harness), args)
+        return args.f(carregar(args.harness, getattr(args, "externas", None)), args)
     except Erro as e:
         print(f"Erro: {e}", file=sys.stderr)
         return 2

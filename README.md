@@ -4,6 +4,8 @@ Skill para agentes de programação (Claude Code, Codex, Cursor, GitHub Copilot,
 
 As recomendações saem de um catálogo pequeno. Cada skill dele foi lida antes de entrar e está travada em um commit específico.
 
+Quando o projeto precisa de algo fora do catálogo, como gerar vídeo por código, ela procura no skills.sh. Essas skills são lidas na hora pelo seu agente, **não foram revisadas por esta blueprint** e só entram com a sua confirmação. Trabalho feito à mão em um programa de edição, sem código, fica fora do escopo.
+
 Para TCC, dissertação, tese ou artigo, use a [footnote](https://github.com/ranieryfialho/footnote).
 
 ## Instalar
