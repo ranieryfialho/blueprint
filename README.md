@@ -1,6 +1,6 @@
 # Blueprint
 
-Skill para agentes de programação (Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e outros) que prepara um projeto novo: ela faz uma entrevista rápida, recomenda as skills adequadas e instala somente as que você aprovar.
+Skill para agentes de programação (Claude Code, Codex, Cursor, GitHub Copilot, OpenCode e outros) que prepara um projeto, novo ou já começado: ela faz uma entrevista rápida, recomenda as skills adequadas e instala somente as que você aprovar.
 
 As recomendações saem de um catálogo pequeno. Cada skill dele foi lida antes de entrar e está travada em um commit específico.
 
@@ -39,6 +39,18 @@ Até agora, a skill só foi usada de ponta a ponta no Claude Code. Nos outros pr
 
 No Claude Code, as skills vão para `.claude/skills/`. Nos demais, para `.agents/skills/`. O arquivo `blueprint-lock.json`, em `.claude/` ou `.agents/`, registra o commit de cada uma e os alertas que você aceitou.
 
+### Em um projeto já começado
+
+- Ela lê os arquivos antes e pergunta o que você quer fazer agora, em vez de perguntar o que construir.
+- Ela considera as skills que você já tem, inclusive as globais. Se uma delas serve ao mesmo fim de outra do catálogo, você escolhe qual usar. As suas não são alteradas.
+- Seus documentos e o seu código ficam onde estão.
+
+### Atualizar
+
+Repita o comando de instalação para receber a `blueprint` nova e digite `/blueprint` outra vez. Ela mostra o que mudou nas skills e regras que instalou e só atualiza com a sua aprovação.
+
+O que você editou é mantido, a menos que você mande trocar. Em projetos preparados por uma versão sem essa função, ela não sabe o que foi editado: quando há novidade, mostra as diferenças e pergunta.
+
 ### Diferenças entre os programas
 
 - `onp-spec-driven`: tem versão para Claude Code, Codex, Cursor, OpenCode e Antigravity. Nos outros, não é oferecida. No Cursor e no OpenCode, vai para `.cursor/skills/` e `.opencode/skills/`. No Cursor, o comando `executar` dela aprova comandos sem perguntar.
@@ -75,7 +87,7 @@ Os cuidados de cada skill estão no campo `nota` do [catálogo](skills/blueprint
 | TDD: como construir | `docs/tdds/` |
 | Telas aprovadas: como cada tela deve ficar (só com o Stitch) | `docs/refs/` |
 
-Ao instalar uma skill de documentos, a `blueprint` cria `blueprint-documentos.md`, que orienta o agente a usar essas pastas. Você pode editar esse arquivo: ele não é sobrescrito. No Claude Code, ele fica em `.claude/rules/`. Nos demais, fica em `.agents/`, e a `blueprint` pede sua autorização para acrescentar ao fim do `AGENTS.md` (`GEMINI.md` no Gemini CLI) um aviso apontando para ele.
+Ao instalar uma skill de documentos, a `blueprint` cria `blueprint-documentos.md`, que orienta o agente a usar essas pastas. Você pode editar esse arquivo: ele só é trocado se você autorizar. No Claude Code, ele fica em `.claude/rules/`. Nos demais, fica em `.agents/`, e a `blueprint` pede sua autorização para acrescentar ao fim do `AGENTS.md` (`GEMINI.md` no Gemini CLI) um aviso apontando para ele.
 
 Os documentos que a `onp-spec-driven` cria para cada função grande continuam na pasta dela, porque ela depende deles ali.
 
@@ -117,7 +129,7 @@ Com 0 ou 1 sinal, o projeto é pequeno. Com 2 ou 3, médio. Com 4 ou mais, grand
 - **Auditoria na hora:** antes de instalar, ele consulta as auditorias do [skills.sh](https://www.skills.sh). Se houver alerta, ou se a consulta falhar, a skill só entra com a sua aprovação.
 - **Só o necessário:** partes não revisadas ou sem uso ficam de fora. Na `impeccable`, por exemplo, isso exclui a pasta que baixaria um programa pronto. Por isso, o modo ao vivo, as capturas de tela e o detector automático dela não funcionam.
 - **Chave do Stitch:** fica em um arquivo pessoal, fora do projeto. O script da `blueprint` só a envia para `stitch.googleapis.com` e nunca a exibe. O agente é instruído a não abrir esse arquivo, mas roda com as suas permissões.
-- **Nada é sobrescrito:** se uma skill escolhida já existe no projeto, a instalação para sem alterar nada.
+- **Nada é sobrescrito sem você saber:** se uma skill escolhida já existe no projeto, a instalação para sem alterar nada. Ao atualizar, o que você editou só é trocado com a sua autorização.
 
 ### Avisos ao instalar a blueprint
 
@@ -144,11 +156,14 @@ O instalador também pode ser usado direto, na raiz do projeto:
 python3 .claude/skills/blueprint/scripts/blueprint.py listar
 python3 .claude/skills/blueprint/scripts/blueprint.py auditar create-adr
 python3 .claude/skills/blueprint/scripts/blueprint.py instalar create-adr
+python3 .claude/skills/blueprint/scripts/blueprint.py atualizar
 ```
 
 Fora do Claude Code, troque `.claude` por `.agents` e informe o programa antes do comando, como em `blueprint.py --harness codex listar`. Os valores aceitos são `claude`, `codex`, `cursor`, `opencode`, `antigravity`, `gemini` e `outro`.
 
 Se houver alerta e você decidir aceitá-lo, acrescente `--aceitar-risco <skill>` ao comando `instalar`. Fora do Claude Code, `--alterar-instrucoes` permite acrescentar o aviso ao `AGENTS.md` ou `GEMINI.md`; sem ele, o instalador só mostra a linha.
+
+O `atualizar` só mostra o que mudou. Para valer, acrescente `--aplicar`, e `--substituir <nome>` para trocar algo que você editou.
 
 ## Licença
 

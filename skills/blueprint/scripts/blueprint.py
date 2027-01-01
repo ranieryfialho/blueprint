@@ -2,6 +2,8 @@
 """Instala skills do catálogo revisado, sempre no commit travado."""
 
 import argparse
+import difflib
+import hashlib
 import json
 import os
 import re
@@ -151,18 +153,86 @@ def destino(skill, nome):
     return Path.cwd() / skill["pasta"] / "skills" / nome
 
 
-def instalar_regra(regra, harness, alterar):
+def resumo(caminho):
+    """Impressão digital de um arquivo ou pasta, para saber se o usuário editou."""
+    return hashlib.sha256(json.dumps(arquivos(caminho), sort_keys=True).encode()).hexdigest()
+
+
+def arquivos(caminho):
+    """Hash de cada arquivo, sem contar os que o Python ou o sistema criam sozinhos."""
+    lista = [caminho] if caminho.is_file() else caminho.rglob("*")
+    return {
+        p.relative_to(caminho).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in lista
+        if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"
+    }
+
+
+def caminho_lock(harness):
+    return Path.cwd() / (".claude" if harness == "claude" else ".agents") / "blueprint-lock.json"
+
+
+def caminho_regra(regra, harness):
+    return Path(".claude/rules" if harness == "claude" else ".agents") / f"blueprint-{regra}"
+
+
+def registro(s):
+    """O que define a versão de uma skill. Se nada aqui mudou, ela está em dia."""
+    dados = {"repo": s["repo"], "commit": s["commit"], "caminho": s["caminho"], "ignorados": s.get("ignorar", [])}
+    if "script" in s:
+        dados["script"] = resumo(SCRIPTS / Path(s["script"]).name)
+    return dados
+
+
+def preparar(skills, nomes, tmp):
+    """Baixa, confere e monta cada skill em uma pasta temporária."""
+    repos, prontas = {}, {}
+    for nome in nomes:
+        s = skills[nome]
+        chave = (s["repo"], s["commit"])
+        if chave not in repos:
+            repos[chave] = Path(tmp) / str(len(repos))
+            baixar(*chave, repos[chave])
+        origem = repos[chave] / s["caminho"]
+        if not (origem / "SKILL.md").is_file():
+            raise Erro(f"{nome}: SKILL.md não encontrado")
+        if any(p.is_symlink() for p in [origem, *origem.rglob("*")]):
+            raise Erro(f"{nome}: contém links simbólicos")
+        remover_ignorados(nome, origem, s.get("ignorar", []))
+        prontas[nome] = Path(tmp) / "prontas" / nome
+        shutil.copytree(origem, prontas[nome])
+        ajustar_nome(nome, prontas[nome])
+        if "script" in s:
+            arq = prontas[nome] / "scripts" / f"blueprint-{Path(s['script']).name}"
+            arq.parent.mkdir(exist_ok=True)
+            shutil.copyfile(SCRIPTS / Path(s["script"]).name, arq)
+    return prontas
+
+
+def conferir_alertas(skills, nomes, aceitas):
+    alertas = {n: auditar(n, skills[n]) for n in nomes}
+    bloqueadas = [n for n in nomes if alertas[n] and n not in aceitas]
+    if bloqueadas:
+        for n in bloqueadas:
+            print(f"[BLOQUEADA] {n}: {'; '.join(alertas[n])}", file=sys.stderr)
+        raise Erro("há alertas não aceitos pelo usuário. Nada foi alterado.")
+    return alertas
+
+
+def gravar_regra(regra, harness, lock):
+    arq = caminho_regra(regra, harness)
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(REGRAS / regra, arq)
+    lock.setdefault("_regras", {})[regra] = resumo(arq)
+    gravar_json(caminho_lock(harness), lock)
+    print(f"[OK] regras em {arq}")
+
+
+def avisar_regra(regra, harness, alterar):
     """No Claude Code, a regra carrega sozinha. Nos demais, o arquivo de instruções aponta para ela."""
-    claude = harness == "claude"
-    arq = Path(".claude/rules" if claude else ".agents") / f"blueprint-{regra}"
-    if arq.exists():
-        print(f"[MANTIDO] {arq} já existia")
-    else:
-        arq.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(REGRAS / regra, arq)
-        print(f"[OK] regras em {arq}")
-    if claude:
+    if harness == "claude":
         return
+    arq = caminho_regra(regra, harness)
     instrucoes = Path("GEMINI.md" if harness == "gemini" else "AGENTS.md")
     atual = instrucoes.read_text(encoding="utf-8") if instrucoes.exists() else ""
     marca = f"<!-- blueprint-{Path(regra).stem} -->"
@@ -176,6 +246,10 @@ def instalar_regra(regra, harness, alterar):
     with instrucoes.open("a", encoding="utf-8") as f:
         f.write(espaco + linhas)
     print(f"[OK] aviso acrescentado ao fim de {instrucoes}")
+
+
+def regras_de(skills, nomes):
+    return sorted({Path(skills[n]["regras"]).name for n in nomes if "regras" in skills[n]})
 
 
 def cmd_listar(skills, args):
@@ -207,50 +281,148 @@ def cmd_instalar(skills, args):
     if existentes:
         raise Erro(f"já existe no projeto: {', '.join(existentes)}. Nada foi alterado.")
 
-    alertas = {n: auditar(n, skills[n]) for n in nomes}
-    bloqueadas = [n for n in nomes if alertas[n] and n not in aceitas]
-    if bloqueadas:
-        for n in bloqueadas:
-            print(f"[BLOQUEADA] {n}: {'; '.join(alertas[n])}", file=sys.stderr)
-        raise Erro("há alertas não aceitos pelo usuário. Nada foi instalado.")
-
-    lock_arq = Path.cwd() / (".claude" if args.harness == "claude" else ".agents") / "blueprint-lock.json"
+    alertas = conferir_alertas(skills, nomes, aceitas)
+    lock_arq = caminho_lock(args.harness)
     lock = ler_json(lock_arq)
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        repos = {}
-        for nome in nomes:
-            s = skills[nome]
-            chave = (s["repo"], s["commit"])
-            if chave not in repos:
-                repos[chave] = Path(tmp) / str(len(repos))
-                baixar(*chave, repos[chave])
-            origem = repos[chave] / s["caminho"]
-            if not (origem / "SKILL.md").is_file():
-                raise Erro(f"{nome}: SKILL.md não encontrado")
-            if any(p.is_symlink() for p in [origem, *origem.rglob("*")]):
-                raise Erro(f"{nome}: contém links simbólicos")
-            remover_ignorados(nome, origem, s.get("ignorar", []))
-
+        prontas = preparar(skills, nomes, tmp)
         # Só altera o projeto depois que tudo foi baixado e conferido.
         for nome in nomes:
             s = skills[nome]
-            shutil.copytree(repos[(s["repo"], s["commit"])] / s["caminho"], destino(s, nome))
-            ajustar_nome(nome, destino(s, nome))
-            if "script" in s:
-                arq = destino(s, nome) / "scripts" / f"blueprint-{Path(s['script']).name}"
-                arq.parent.mkdir(exist_ok=True)
-                shutil.copyfile(SCRIPTS / Path(s["script"]).name, arq)
-            lock[nome] = {
-                "repo": s["repo"], "commit": s["commit"], "caminho": s["caminho"],
-                "ignorados": s.get("ignorar", []), "alertas_aceitos": alertas[nome],
-            }
+            shutil.copytree(prontas[nome], destino(s, nome))
+            lock[nome] = {**registro(s), "alertas_aceitos": alertas[nome], "resumo": resumo(prontas[nome])}
             gravar_json(lock_arq, lock)
             print(f"[OK] {nome} @ {s['commit'][:12]}")
 
-    for regra in sorted({Path(skills[n]["regras"]).name for n in nomes if "regras" in skills[n]}):
-        instalar_regra(regra, args.harness, args.alterar_instrucoes)
+    for regra in regras_de(skills, nomes):
+        arq = caminho_regra(regra, args.harness)
+        if arq.exists():
+            print(f"[MANTIDO] {arq} já existia")
+        else:
+            gravar_regra(regra, args.harness, lock)
+        avisar_regra(regra, args.harness, args.alterar_instrucoes)
     print("Reinicie a sessão para carregar as skills.")
+    return 0
+
+
+def mostrar_diferencas(atual, nova):
+    a, b = arquivos(atual), arquivos(nova)
+    for arq in sorted(a.keys() | b.keys()):
+        if a.get(arq) != b.get(arq):
+            onde = "só no projeto, será apagado" if arq not in b else "só na versão nova" if arq not in a else "diferente"
+            print(f"    {arq} ({onde})")
+
+
+def cmd_atualizar(skills, args):
+    """Sem --aplicar, só mostra. O que foi editado só é trocado com --substituir."""
+    lock_arq = caminho_lock(args.harness)
+    lock = ler_json(lock_arq)
+    registradas = [n for n in lock if n != "_regras"]
+    conhecidas = [n for n in registradas if n in skills and skills[n]["disponivel"]]
+    presentes = [n for n in conhecidas if destino(skills[n], n).exists()]
+    regras = regras_de(skills, presentes)
+    resumos = lock.get("_regras", {})
+
+    pedidas = set(args.nomes) | set(args.substituir)
+    fora = pedidas - set(registradas) - set(regras)
+    if fora:
+        raise Erro(f"não foi instalado pela blueprint neste projeto: {', '.join(sorted(fora))}")
+    if args.nomes:
+        presentes = [n for n in presentes if n in pedidas]
+        regras = [r for r in regras if r in pedidas]
+    for nome in registradas:
+        if nome not in conhecidas:
+            print(f"[MANTIDA] {nome}: não está mais no catálogo para este programa")
+        elif not destino(skills[nome], nome).exists():
+            print(f"[REMOVIDA] {nome}: a pasta foi apagada do projeto e não será recriada")
+
+    antigas = []
+    for nome in presentes:
+        if destino(skills[nome], nome).is_symlink():
+            print(f"[MANTIDA] {nome}: é um link para outra pasta")
+        elif all(lock[nome].get(k) == v for k, v in registro(skills[nome]).items()):
+            print(f"[EM DIA] {nome}")
+        else:
+            antigas.append(nome)
+
+    def pode_trocar(nome, atual, nova, anterior, versao=""):
+        if resumo(atual) == anterior:
+            print(f"[ATUALIZAR] {nome}{versao}")
+            return True
+        motivo = "foi editada no projeto" if anterior else "não há registro para saber se foi editada"
+        trocar = nome in args.substituir
+        print(f"[{'SUBSTITUIR' if trocar else 'CONFIRMAR'}] {nome}{versao}: {motivo}. Diferenças para a versão nova:")
+        return trocar
+
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        prontas = preparar(skills, antigas, tmp)
+        trocas, iguais = [], []
+        for nome in antigas:
+            atual = destino(skills[nome], nome)
+            if resumo(atual) == resumo(prontas[nome]):
+                print(f"[EM DIA] {nome}")
+                iguais.append(nome)
+                continue
+            antes, depois = str(lock[nome].get("commit"))[:12], skills[nome]["commit"][:12]
+            versao = f" ({antes} → {depois})" if antes != depois else " (mudou a parte feita pela blueprint)"
+            anterior = lock[nome].get("resumo")
+            if pode_trocar(nome, atual, prontas[nome], anterior, versao):
+                trocas.append(nome)
+            mostrar_diferencas(atual, prontas[nome])
+
+        novas, trocas_regras = [], []
+        for regra in regras:
+            arq = caminho_regra(regra, args.harness)
+            if not arq.exists():
+                if regra in resumos:
+                    print(f"[REMOVIDA] {regra}: foi apagada do projeto e não será recriada")
+                else:
+                    print(f"[NOVA] {regra}: será criada em {arq}")
+                    novas.append(regra)
+            elif resumo(arq) == resumo(REGRAS / regra):
+                print(f"[EM DIA] {regra}")
+            elif resumos.get(regra) == resumo(REGRAS / regra):
+                print(f"[EM DIA] {regra}, com edições suas")
+            else:
+                if pode_trocar(regra, arq, REGRAS / regra, resumos.get(regra)):
+                    trocas_regras.append(regra)
+                print("".join(f"    {linha.rstrip()}\n" for linha in difflib.unified_diff(
+                    arq.read_text(encoding="utf-8").splitlines(),
+                    (REGRAS / regra).read_text(encoding="utf-8").splitlines(),
+                    "no projeto", "versão nova", n=0, lineterm="")), end="")
+
+        if not args.aplicar:
+            for nome in [n for n in antigas if n not in iguais]:
+                problemas = auditar(nome, skills[nome])
+                print(f"{'[ALERTA]' if problemas else '[OK]'} auditoria de {nome}: {'; '.join(problemas) or 'sem alertas'}")
+                print(f"    revisão {skills[nome]['revisao']}. {skills[nome]['nota']}")
+            print("Nada foi alterado. Use --aplicar para atualizar.")
+            return 0
+
+        alertas = conferir_alertas(skills, trocas, set(args.aceitar_risco))
+        for nome in iguais:  # O conteúdo já é o novo: só falta registrar.
+            lock[nome].update(registro(skills[nome]), resumo=resumo(prontas[nome]))
+            gravar_json(lock_arq, lock)
+        for nome in trocas:
+            atual = destino(skills[nome], nome)
+            nova = atual.with_name(f".{nome}.nova")
+            shutil.rmtree(nova, ignore_errors=True)
+            shutil.copytree(prontas[nome], nova)
+            shutil.rmtree(atual)
+            nova.rename(atual)
+            lock[nome] = {**registro(skills[nome]), "alertas_aceitos": alertas[nome], "resumo": resumo(atual)}
+            gravar_json(lock_arq, lock)
+            print(f"[OK] {nome} @ {skills[nome]['commit'][:12]}")
+        for regra in novas + trocas_regras:
+            gravar_regra(regra, args.harness, lock)
+        for regra in regras:
+            if caminho_regra(regra, args.harness).exists():
+                avisar_regra(regra, args.harness, args.alterar_instrucoes)
+    if trocas or novas or trocas_regras:
+        print("Reinicie a sessão para carregar as mudanças.")
+    else:
+        print("Nada foi alterado.")
     return 0
 
 
@@ -268,6 +440,15 @@ def main():
     i.add_argument("--alterar-instrucoes", action="store_true",
                    help="permite acrescentar o aviso das regras ao AGENTS.md ou GEMINI.md")
     i.set_defaults(f=cmd_instalar)
+    u = sub.add_parser("atualizar", help="mostra o que mudou desde a instalação; só altera com --aplicar")
+    u.add_argument("nomes", nargs="*", metavar="SKILL_OU_REGRA", help="padrão: tudo o que a blueprint instalou")
+    u.add_argument("--aplicar", action="store_true")
+    u.add_argument("--substituir", action="append", default=[], metavar="SKILL_OU_REGRA",
+                   help="troca mesmo que tenha sido editada; as edições são perdidas")
+    u.add_argument("--aceitar-risco", action="append", default=[], metavar="SKILL")
+    u.add_argument("--alterar-instrucoes", action="store_true",
+                   help="permite acrescentar o aviso das regras ao AGENTS.md ou GEMINI.md")
+    u.set_defaults(f=cmd_atualizar)
     args = p.parse_args()
     try:
         args.harness = descobrir_harness(args.harness)
