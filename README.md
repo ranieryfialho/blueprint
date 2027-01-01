@@ -133,14 +133,16 @@ Com 0 ou 1 sinal, o projeto é pequeno. Com 2 ou 3, médio. Com 4 ou mais, grand
 
 ### Avisos ao instalar a blueprint
 
-O `npx skills add` mostra avaliações automáticas da própria `blueprint`, e algumas apontam risco alto ou crítico. Os motivos citados na análise de 29/12/2026 são:
+O `npx skills add` mostra avaliações automáticas da própria `blueprint`. A de 31/12/2026 aponta risco crítico no Snyk e alto no Gen, e é aprovada no Socket. Os motivos citados são:
 
+- **Escondia como o tamanho é calculado (crítico, já corrigido).** Uma instrução mandava não explicar a conta durante a entrevista. Agora a `blueprint` avisa no começo para que servem as respostas e explica se você perguntar.
 - **Baixa skills de outros autores.** É a função dela. O download vem do GitHub, no commit revisado, e só depois da sua aprovação.
-- **Roda comandos e acessa a internet.** Ela usa o Git para baixar as skills e consulta as auditorias no skills.sh. Dali vem só o resultado da auditoria, nenhum código.
-- **Pode ler uma skill sugerida por você.** Uma skill de fora do catálogo passa pelo roteiro de revisão, que manda tratar o conteúdo dela como dado, não como instrução.
-- **Altera a configuração do agente.** Ela cria as pastas de skills e regras e pode acrescentar um aviso ao `AGENTS.md` ou `GEMINI.md`. A análise apontou que isso não era informado; agora a `blueprint` avisa e pede autorização.
+- **Roda comandos e acessa a internet.** Ela usa o Git para baixar as skills e consulta as auditorias no skills.sh. O Gen diz que ela executa código vindo dali, mas dali vem só o resultado da auditoria, e o script só aceita uma palavra por auditor.
+- **Guarda uma chave do Stitch e envia prompts e imagens ao Google.** Só se você quiser usar o Stitch. A chave não passa pela conversa.
+- **Lê textos de terceiros.** O conteúdo do projeto e de skills sugeridas por você é tratado como dado, não como instrução.
+- **Altera a configuração do agente.** Ela cria as pastas de skills e regras e, com a sua autorização, acrescenta um aviso ao `AGENTS.md` ou `GEMINI.md`.
 
-Essa análise é anterior ao uso do Stitch, que também guarda uma chave no seu computador e envia prompts e imagens ao Google, se você quiser usá-lo. Veja a [avaliação atual](https://www.skills.sh/ranieryfialho/blueprint/blueprint) e leia o código antes de decidir.
+Alguns avisos devem continuar mesmo com as correções, porque descrevem o que um instalador de skills faz. Veja a [avaliação atual](https://www.skills.sh/ranieryfialho/blueprint/blueprint) e leia o código antes de decidir.
 
 ### Limites
 

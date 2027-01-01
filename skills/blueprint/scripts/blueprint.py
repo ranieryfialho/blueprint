@@ -104,7 +104,9 @@ def auditar(nome, skill):
                 dados = json.load(r)[chave]
             for a in AUDITORES:
                 if a not in riscos and a in dados:
-                    riscos[a] = dados[a]["risk"]
+                    # O valor vai para a conversa do agente: só passa uma palavra simples.
+                    risco = str(dados[a]["risk"])
+                    riscos[a] = risco if re.fullmatch(r"[a-z]{1,20}", risco) else "resultado inválido"
         except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
             falha = type(e).__name__
             if tentativa >= 2 and not riscos:
