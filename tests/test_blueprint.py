@@ -1,0 +1,290 @@
+"""Testes do instalador, sem internet: o GitHub e a auditoria são simulados."""
+
+import contextlib
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+RAIZ = Path(__file__).resolve().parent.parent
+SKILL = RAIZ / "skills" / "blueprint"
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(SKILL / "scripts"))
+import blueprint  # noqa: E402
+
+git_real = blueprint.git
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(self.enterContext_(tempfile.TemporaryDirectory()))
+        self.origem = self.tmp / "origem"
+        self.origem.mkdir()
+        self.git("init", "-q")
+        self.git("config", "uploadpack.allowFilter", "true")
+        self.git("config", "uploadpack.allowAnySHA1InWant", "true")
+        self.projeto = self.tmp / "projeto"
+        self.projeto.mkdir()
+        temporarios = self.tmp / "temporarios"
+        temporarios.mkdir()
+        antes = os.getcwd()
+        os.chdir(self.projeto)
+        self.addCleanup(os.chdir, antes)
+        self.catalogo = self.tmp / "catalogo.json"
+        self.catalogo.write_text('{"skills": {}}', encoding="utf-8")
+        self.alertas = {}
+        self.enterContext_(mock.patch.object(tempfile, "tempdir", str(temporarios)))
+        self.enterContext_(mock.patch.object(blueprint, "CATALOGO", self.catalogo))
+        self.enterContext_(mock.patch.object(blueprint, "git", self.git_local))
+        self.enterContext_(mock.patch.object(blueprint, "auditar", self.auditar))
+
+    def enterContext_(self, contexto):  # unittest só tem enterContext a partir do Python 3.11
+        valor = contexto.__enter__()
+        self.addCleanup(contexto.__exit__, None, None, None)
+        return valor
+
+    def git_local(self, pasta, *args):
+        url = self.origem.as_uri()
+        return git_real(pasta, *[url if a.startswith("https://github.com/") else a for a in args])
+
+    def auditar(self, nome, skill):
+        return (["fora do catálogo"] if skill.get("externa") else []) + self.alertas.get(nome, [])
+
+    def git(self, *args, dias=30):
+        data = f"{int(time.time()) - dias * 86400} +0000"
+        ambiente = {**os.environ, "GIT_COMMITTER_DATE": data, "GIT_AUTHOR_DATE": data}
+        return subprocess.run(
+            ["git", "-C", str(self.origem), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *args],
+            check=True, capture_output=True, text=True, env=ambiente,
+        ).stdout.strip()
+
+    def commit(self, arquivos, dias=30):
+        for nome, texto in arquivos.items():
+            p = self.origem / nome
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(texto, encoding="utf-8")
+        self.git("add", "-f", ".")
+        self.git("commit", "-qm", "x", dias=dias)
+        return self.git("rev-parse", "HEAD")
+
+    def por_no_catalogo(self, commit, **extra):
+        skill = {"repo": "a/b", "commit": commit, "caminho": "skills/x", "conflita_com": [],
+                 "revisao": "completa", "nota": "", **extra}
+        self.catalogo.write_text(json.dumps({"skills": {"x": skill}}), encoding="utf-8")
+
+    def externas(self, **entradas):
+        arq = self.tmp / "externas.json"
+        arq.write_text(json.dumps(entradas), encoding="utf-8")
+        return str(arq)
+
+    def rodar(self, *args, harness="claude"):
+        saida = io.StringIO()
+        with mock.patch.object(sys, "argv", ["blueprint.py", "--harness", harness, *args]), \
+                contextlib.redirect_stdout(saida), contextlib.redirect_stderr(saida):
+            codigo = blueprint.main()
+        return codigo, saida.getvalue()
+
+    def instalada(self, nome="x"):
+        return self.projeto / ".claude" / "skills" / nome
+
+    def lock(self):
+        return json.loads((self.projeto / ".claude/blueprint-lock.json").read_text(encoding="utf-8"))
+
+
+TEXTO = "---\nname: original\n---\n"
+
+
+class Instalar(Base):
+    def test_instala_no_commit_travado_e_cria_a_regra(self):
+        sha = self.commit({"skills/x/SKILL.md": TEXTO})
+        self.commit({"skills/x/SKILL.md": TEXTO + "versão nova, não revisada\n"})
+        self.por_no_catalogo(sha)
+        codigo, saida = self.rodar("instalar", "x")
+        self.assertEqual(codigo, 0, saida)
+        self.assertEqual((self.instalada() / "SKILL.md").read_text(encoding="utf-8"), "---\nname: x\n---\n")
+        self.assertEqual(self.lock()["x"]["commit"], sha)
+        self.assertTrue((self.projeto / ".claude/rules/blueprint-uso.md").is_file())
+
+    def test_alerta_bloqueia_ate_ser_aceito(self):
+        self.por_no_catalogo(self.commit({"skills/x/SKILL.md": TEXTO}))
+        self.alertas["x"] = ["snyk: high"]
+        codigo, saida = self.rodar("instalar", "x")
+        self.assertEqual(codigo, 2)
+        self.assertIn("[BLOQUEADA] x", saida)
+        self.assertEqual(list(self.projeto.iterdir()), [])
+        self.assertEqual(self.rodar("instalar", "x", "--aceitar-risco", "x")[0], 0)
+
+    def test_nao_sobrescreve_skill_existente(self):
+        self.por_no_catalogo(self.commit({"skills/x/SKILL.md": TEXTO}))
+        self.instalada().mkdir(parents=True)
+        self.assertIn("já existe no projeto", self.rodar("instalar", "x")[1])
+        self.assertEqual(list(self.instalada().iterdir()), [])
+
+    def test_recusa_link_simbolico(self):
+        os.makedirs(self.origem / "skills/x")
+        os.symlink("/etc/passwd", self.origem / "skills/x/link")
+        self.por_no_catalogo(self.commit({"skills/x/SKILL.md": TEXTO}))
+        self.assertIn("links simbólicos", self.rodar("instalar", "x")[1])
+        self.assertFalse(self.instalada().exists())
+
+    def test_ignora_o_que_o_catalogo_manda(self):
+        self.por_no_catalogo(self.commit({"skills/x/SKILL.md": TEXTO, "skills/x/scripts/a": "a"}), ignorar=["scripts"])
+        self.rodar("instalar", "x")
+        self.assertFalse((self.instalada() / "scripts").exists())
+
+    def test_agents_md_so_muda_com_autorizacao(self):
+        self.por_no_catalogo(self.commit({"skills/x/SKILL.md": TEXTO}))
+        (self.projeto / "AGENTS.md").write_text("meu texto", encoding="utf-8")
+        self.assertIn("[PENDENTE]", self.rodar("instalar", "x", harness="codex")[1])
+        self.assertEqual((self.projeto / "AGENTS.md").read_text(encoding="utf-8"), "meu texto")
+        self.rodar("atualizar", "--aplicar", "--alterar-instrucoes", harness="codex")
+        texto = (self.projeto / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertTrue(texto.startswith("meu texto\n\n<!-- blueprint-uso -->"), texto)
+
+
+class Externas(Base):
+    def revisar(self, *extra):
+        codigo, saida = self.rodar("revisar", "a/b", "x", *extra)
+        self.assertEqual(codigo, 0, saida)
+        return saida, json.loads(saida[saida.index("{"):])
+
+    def test_nada_e_instalado_sem_aparecer_na_revisao(self):
+        self.commit({
+            "skills/x/SKILL.md": TEXTO, "skills/x/scripts/a.py": "", "skills/x/scripts/__pycache__/a.pyc": "escondido",
+            "skills/x/.DS_Store": "escondido", "skills/x/.oculto": "",
+        })
+        saida, entrada = self.revisar()
+        codigo, texto = self.rodar("instalar", "x", "--externas", self.externas(**entrada), "--aceitar-risco", "x")
+        self.assertEqual(codigo, 0, texto)
+        listados = set(re.findall(r"^    (\S+)$", saida, re.M))
+        instalados = {p.relative_to(self.instalada()).as_posix() for p in self.instalada().rglob("*") if p.is_file()}
+        self.assertEqual(listados, {"SKILL.md", "scripts/a.py", ".oculto"})
+        self.assertEqual(instalados, listados)
+
+    def test_skill_na_raiz_do_repositorio(self):
+        self.commit({"SKILL.md": "---\nname: x\n---\n", "LICENSE": ""})
+        saida, entrada = self.revisar()
+        self.assertEqual(entrada["x"]["caminho"], ".")
+        self.assertNotIn(".git", saida)
+        self.rodar("instalar", "x", "--externas", self.externas(**entrada), "--aceitar-risco", "x")
+        self.assertEqual({p.name for p in self.instalada().iterdir()}, {"SKILL.md", "LICENSE"})
+
+    def test_revisar_pula_commit_recente_e_instalar_recusa(self):
+        antigo = self.commit({"skills/x/SKILL.md": TEXTO})
+        novo = self.commit({"skills/x/SKILL.md": TEXTO + "novo"}, dias=1)
+        _, entrada = self.revisar()
+        self.assertEqual(entrada["x"]["commit"], antigo)
+        entrada["x"]["commit"] = novo
+        saida = self.rodar("instalar", "x", "--externas", self.externas(**entrada), "--aceitar-risco", "x")[1]
+        self.assertIn("menos de 7 dias", saida)
+        self.assertFalse(self.instalada().exists())
+
+    def test_sempre_pede_aceite(self):
+        self.commit({"skills/x/SKILL.md": TEXTO})
+        _, entrada = self.revisar()
+        self.assertEqual(self.rodar("instalar", "x", "--externas", self.externas(**entrada))[0], 2)
+
+    def test_arquivo_ruim_vira_mensagem_clara(self):
+        sha = "0" * 40
+        self.por_no_catalogo(sha)
+        casos = {
+            "já existe no catálogo": {"x": {"repo": "a/b", "commit": sha, "caminho": "y"}},
+            "campos não permitidos": {"y": {"repo": "a/b", "commit": sha, "caminho": "y", "script": "stitch.py"}},
+            "texto": {"y": {"repo": "a/b", "commit": 123, "caminho": "y"}},
+            "lista de textos": {"y": {"repo": "a/b", "commit": sha, "caminho": "y", "ignorar": "scripts"}},
+            "caminho inválido": {"y": {"repo": "a/b", "commit": sha, "caminho": "../y"}},
+            "informe repo": {"y": "texto"},
+        }
+        for mensagem, entrada in casos.items():
+            with self.subTest(mensagem):
+                codigo, saida = self.rodar("auditar", "y", "--externas", self.externas(**entrada))
+                self.assertEqual(codigo, 2)
+                self.assertIn(mensagem, saida)
+        self.assertIn("não encontrado", self.rodar("auditar", "y", "--externas", "nao-existe.json")[1])
+
+    def test_atualiza_com_externas(self):
+        self.commit({"skills/x/SKILL.md": TEXTO}, dias=60)
+        _, entrada = self.revisar()
+        self.rodar("instalar", "x", "--externas", self.externas(**entrada), "--aceitar-risco", "x")
+        self.assertIn("[MANTIDA] x", self.rodar("atualizar")[1])
+        novo = self.commit({"skills/x/SKILL.md": TEXTO + "novo"})
+        _, entrada = self.revisar()
+        arq = self.externas(**entrada)
+        self.assertEqual(self.rodar("atualizar", "--externas", arq, "--aplicar")[0], 2)
+        codigo, saida = self.rodar("atualizar", "--externas", arq, "--aplicar", "--aceitar-risco", "x")
+        self.assertEqual(codigo, 0, saida)
+        self.assertEqual(self.lock()["x"]["commit"], novo)
+
+    def test_apaga_revisoes_antigas(self):
+        self.commit({"skills/x/SKILL.md": TEXTO})
+        velha = Path(tempfile.gettempdir()) / f"{blueprint.REVISAO}velha"
+        velha.mkdir()
+        os.utime(velha, (0, 0))
+        self.revisar()
+        self.assertFalse(velha.exists())
+
+
+class Atualizar(Base):
+    def setUp(self):
+        super().setUp()
+        self.por_no_catalogo(self.commit({"skills/x/SKILL.md": TEXTO}))
+        self.rodar("instalar", "x")
+        self.novo = self.commit({"skills/x/SKILL.md": TEXTO + "novo"})
+
+    def test_em_dia(self):
+        saida = self.rodar("atualizar")[1]
+        self.assertIn("[EM DIA] x", saida)
+        self.assertIn("[EM DIA] uso.md", saida)
+
+    def test_so_altera_com_aplicar(self):
+        self.por_no_catalogo(self.novo)
+        self.assertIn("[ATUALIZAR] x", self.rodar("atualizar")[1])
+        self.assertNotIn("novo", (self.instalada() / "SKILL.md").read_text(encoding="utf-8"))
+        self.rodar("atualizar", "--aplicar")
+        self.assertIn("novo", (self.instalada() / "SKILL.md").read_text(encoding="utf-8"))
+
+    def test_mantem_o_que_o_usuario_editou(self):
+        (self.instalada() / "SKILL.md").write_text("meu", encoding="utf-8")
+        self.por_no_catalogo(self.novo)
+        self.assertIn("[CONFIRMAR] x", self.rodar("atualizar", "--aplicar")[1])
+        self.assertEqual((self.instalada() / "SKILL.md").read_text(encoding="utf-8"), "meu")
+        self.rodar("atualizar", "--aplicar", "--substituir", "x")
+        self.assertIn("novo", (self.instalada() / "SKILL.md").read_text(encoding="utf-8"))
+
+    def test_aceita_o_nome_completo_da_regra(self):
+        codigo, saida = self.rodar("atualizar", "blueprint-uso.md")
+        self.assertEqual(codigo, 0, saida)
+        self.assertNotIn("x\n", saida)
+
+
+class Textos(unittest.TestCase):
+    """O catálogo, as regras e o README precisam contar a mesma história."""
+
+    def setUp(self):
+        self.skills = json.loads((SKILL / "catalogo.json").read_text(encoding="utf-8"))["skills"]
+
+    def test_catalogo_valido_em_todos_os_programas(self):
+        for harness in blueprint.HARNESSES:
+            with self.subTest(harness):
+                self.assertEqual(blueprint.carregar(harness).keys(), self.skills.keys())
+
+    def test_toda_skill_esta_no_readme_e_na_regra_de_uso(self):
+        for arquivo in (RAIZ / "README.md", SKILL / "regras/uso.md"):
+            texto = arquivo.read_text(encoding="utf-8")
+            for nome in self.skills:
+                with self.subTest(arquivo=arquivo.name, skill=nome):
+                    self.assertIn(f"`{nome}`", texto)
+
+    def test_toda_regra_tem_aviso(self):
+        self.assertEqual({p.name for p in (SKILL / "regras").iterdir()}, blueprint.AVISOS.keys())
+
+
+if __name__ == "__main__":
+    unittest.main()

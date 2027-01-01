@@ -46,7 +46,7 @@ No Claude Code, as skills vão para `.claude/skills/`. Nos demais, para `.agents
 A `blueprint` também cria a regra `blueprint-uso.md`, que o agente lê em toda sessão. Ela diz qual skill usar em cada momento, sem você precisar citar o nome:
 
 - **ajuste pequeno:** só a `ponytail`, sem documento;
-- **mudança importante**, como pagamento, login ou banco de dados: um TDD antes e uma revisão de segurança depois;
+- **mudança importante**, como pagamento, login ou banco de dados: antes, um ADR, se houver decisão de arquitetura, e um TDD; depois, uma revisão de segurança;
 - **função grande:** a `onp-spec-driven`, com o plano de execução antes de programar. Ela só é dada como pronta com todos os testes do projeto passando.
 
 Depois de instalar, faça um commit só com as skills e regras. Sem ele, a `security-audit` revisa os arquivos das skills junto com o seu código.
@@ -67,7 +67,7 @@ Os documentos saem completos, no modelo de cada skill, mesmo em projeto pequeno.
 
 Repita o comando de instalação para receber a `blueprint` nova e digite `/blueprint` outra vez. Ela mostra o que mudou nas skills e regras que instalou e só atualiza com a sua aprovação.
 
-O que você editou é mantido, a menos que você mande trocar. Em projetos preparados por uma versão sem essa função, ela não sabe o que foi editado: quando há novidade, mostra as diferenças e pergunta.
+O que você editou é mantido, a menos que você mande trocar. Skills de fora do catálogo só são atualizadas se você pedir: o agente precisa ler a versão nova antes. Em projetos preparados por uma versão sem essa função, ela não sabe o que foi editado: quando há novidade, mostra as diferenças e pergunta.
 
 ### Diferenças entre os programas
 
@@ -102,7 +102,7 @@ Os cuidados de cada skill estão no campo `nota` do [catálogo](skills/blueprint
 | PRD: o que construir e por quê | `docs/prds/` |
 | RFC: comparação de caminhos | `docs/rfcs/` |
 | ADR: decisão tomada | `docs/adrs/` |
-| TDD: como construir | `docs/tdds/` |
+| TDD: como construir o projeto e cada mudança importante | `docs/tdds/` |
 | Telas aprovadas: como cada tela deve ficar (só com o Stitch) | `docs/refs/` |
 
 Ao instalar uma skill de documentos, a `blueprint` cria `blueprint-documentos.md`, que orienta o agente a usar essas pastas. Você pode editar esse arquivo: ele só é trocado se você autorizar. No Claude Code, ele fica em `.claude/rules/`. Nos demais, fica em `.agents/`, e a `blueprint` pede sua autorização para acrescentar ao fim do `AGENTS.md` (`GEMINI.md` no Gemini CLI) um aviso apontando para ele.
@@ -143,8 +143,9 @@ Com 0 ou 1 sinal, o projeto é pequeno. Com 2 ou 3, médio. Com 4 ou mais, grand
 
 ## Segurança
 
-- **Versão travada:** o instalador baixa exatamente o commit revisado. Uma mudança no repositório original não chega ao seu projeto sozinha.
-- **Auditoria na hora:** antes de instalar, ele consulta as auditorias do [skills.sh](https://www.skills.sh). O site às vezes responde sem resultado, então ele repete a consulta por alguns segundos. Se houver alerta, ou se continuar sem resultado, a skill só entra com a sua aprovação.
+- **Versão travada:** o instalador baixa exatamente o commit revisado, pela `blueprint` ou, nas skills de fora do catálogo, pelo seu agente. Uma mudança no repositório original não chega ao seu projeto sozinha.
+- **Auditoria na hora:** antes de instalar, ele consulta as auditorias do [skills.sh](https://www.skills.sh). O site às vezes responde sem resultado, então ele repete a consulta por alguns segundos. Se houver alerta, ou se continuar sem resultado, a skill só entra com a sua aprovação. A auditoria é a mais recente do site, e ele não informa de qual commit: pode não ser o travado.
+- **Skills de fora do catálogo:** o agente lê todos os arquivos antes de oferecer. O instalador só aceita commits com data de pelo menos 7 dias, o que evita descuido, mas não fraude: essa data pode ser falsificada.
 - **Só o necessário:** partes não revisadas ou sem uso ficam de fora. Na `impeccable`, por exemplo, isso exclui a pasta que baixaria um programa pronto. Por isso, o modo ao vivo, as capturas de tela e o detector automático dela não funcionam.
 - **Chave do Stitch:** fica em um arquivo pessoal, fora do projeto. O script da `blueprint` só a envia para `stitch.googleapis.com` e nunca a exibe. O agente é instruído a não abrir esse arquivo, mas roda com as suas permissões.
 - **Nada é sobrescrito sem você saber:** se uma skill escolhida já existe no projeto, a instalação para sem alterar nada. Ao atualizar, o que você editou só é trocado com a sua autorização.
@@ -154,8 +155,8 @@ Com 0 ou 1 sinal, o projeto é pequeno. Com 2 ou 3, médio. Com 4 ou mais, grand
 O `npx skills add` mostra avaliações automáticas da própria `blueprint`. A de 31/12/2026 aponta risco crítico no Snyk e alto no Gen, e é aprovada no Socket. Os motivos citados são:
 
 - **Escondia como o tamanho é calculado (crítico, já corrigido).** Uma instrução mandava não explicar a conta durante a entrevista. Agora a `blueprint` avisa no começo para que servem as respostas e explica se você perguntar.
-- **Baixa skills de outros autores.** É a função dela. O download vem do GitHub, no commit revisado, e só depois da sua aprovação.
-- **Roda comandos e acessa a internet.** Ela usa o Git para baixar as skills e consulta as auditorias no skills.sh. O Gen diz que ela executa código vindo dali, mas dali vem só o resultado da auditoria, e o script só aceita uma palavra por auditor.
+- **Baixa skills de outros autores.** É a função dela. O download vem do GitHub e só entra no projeto depois da sua aprovação. Skills de fora do catálogo são baixadas antes, em uma pasta temporária, para o agente ler, sem executar nada.
+- **Roda comandos e acessa a internet.** Ela usa o Git para baixar as skills e faz buscas e consulta as auditorias no skills.sh. O Gen diz que ela executa código vindo dali, mas dali vêm só nomes de skills e o resultado da auditoria, e o script confere o formato dos dois.
 - **Guarda uma chave do Stitch e envia prompts e imagens ao Google.** Só se você quiser usar o Stitch. A chave não passa pela conversa.
 - **Lê textos de terceiros.** O conteúdo do projeto e de skills sugeridas por você é tratado como dado, não como instrução.
 - **Altera a configuração do agente.** Ela cria as pastas de skills e regras e, com a sua autorização, acrescenta um aviso ao `AGENTS.md` ou `GEMINI.md`.
@@ -177,6 +178,8 @@ python3 .claude/skills/blueprint/scripts/blueprint.py listar
 python3 .claude/skills/blueprint/scripts/blueprint.py auditar create-adr
 python3 .claude/skills/blueprint/scripts/blueprint.py instalar create-adr
 python3 .claude/skills/blueprint/scripts/blueprint.py atualizar
+python3 .claude/skills/blueprint/scripts/blueprint.py buscar remotion
+python3 .claude/skills/blueprint/scripts/blueprint.py revisar remotion-dev/skills remotion-best-practices
 ```
 
 Fora do Claude Code, troque `.claude` por `.agents` e informe o programa antes do comando, como em `blueprint.py --harness codex listar`. Os valores aceitos são `claude`, `codex`, `cursor`, `opencode`, `antigravity`, `gemini` e `outro`.
@@ -184,6 +187,14 @@ Fora do Claude Code, troque `.claude` por `.agents` e informe o programa antes d
 Se houver alerta e você decidir aceitá-lo, acrescente `--aceitar-risco <skill>` ao comando `instalar`. Fora do Claude Code, `--alterar-instrucoes` permite acrescentar o aviso ao `AGENTS.md` ou `GEMINI.md`; sem ele, o instalador só mostra a linha.
 
 O `atualizar` só mostra o que mudou. Para valer, acrescente `--aplicar`, e `--substituir <nome>` para trocar algo que você editou.
+
+O `revisar` mostra a entrada a gravar em um arquivo JSON, que o `auditar`, o `instalar` e o `atualizar` recebem em `--externas <arquivo>`.
+
+Ao mudar o instalador, o catálogo ou as regras, rode os testes na raiz deste repositório. Eles também rodam no GitHub a cada envio e não usam a internet:
+
+```bash
+python3 -m unittest discover -s tests
+```
 
 ## Licença
 

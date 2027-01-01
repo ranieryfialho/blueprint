@@ -22,10 +22,14 @@ REGRAS = CATALOGO.parent / "regras"
 SCRIPTS = CATALOGO.parent / "scripts"
 AUDITORIA = "https://www.skills.sh/tele/audit"
 BUSCA = "https://skills.sh/api/search"
-IDADE_MINIMA = 7  # dias, para um commit de fora do catálogo
+# Dias, para um commit de fora do catálogo. A data é escolhida por quem cria o commit: evita
+# descuido, não fraude.
+IDADE_MINIMA = 7
+REVISAO = "blueprint-revisar-"
 AUDITORES = ("ath", "socket", "snyk")
 RISCO_OK = {"safe", "low"}
 TENTATIVAS = 10
+OCULTOS = ("__pycache__", ".DS_Store")  # criados pelo Python ou pelo sistema
 
 # Os demais harnesses leem .agents/skills. "outro" vale para qualquer um fora da lista.
 HARNESSES = ("claude", "codex", "cursor", "opencode", "antigravity", "gemini", "outro")
@@ -51,6 +55,8 @@ def descobrir_harness(informado):
 
 def carregar_externas(arquivo, catalogo):
     """Skills de fora do catálogo. Só os campos que não dão poder extra são aceitos."""
+    if not Path(arquivo).is_file():
+        raise Erro(f"arquivo de --externas não encontrado: {arquivo}")
     externas = {}
     for nome, s in ler_json(Path(arquivo)).items():
         if nome in catalogo:
@@ -60,8 +66,10 @@ def carregar_externas(arquivo, catalogo):
         sobra = s.keys() - {"repo", "commit", "caminho", "nota", "auditoria", "ignorar"}
         if sobra:
             raise Erro(f"{nome}: campos não permitidos: {', '.join(sorted(sobra))}")
-        if not Path(s["caminho"]).parts:
-            raise Erro(f"{nome}: a skill precisa estar em uma pasta do repositório")
+        ignorar = s.get("ignorar", [])
+        textos = [v for k, v in s.items() if k != "ignorar"] + (ignorar if isinstance(ignorar, list) else [None])
+        if not all(isinstance(v, str) for v in textos):
+            raise Erro(f"{nome}: ignorar precisa ser uma lista de textos, e os outros campos, texto")
         externas[nome] = {"nota": "", **s, "externa": True, "revisao": "só pelo seu agente", "conflita_com": []}
     return externas
 
@@ -158,12 +166,28 @@ def git(pasta, *args):
 
 
 def baixar(repo, commit, pasta):
+    """Deixa em pasta só os arquivos do commit, sem o .git. Devolve a data dele."""
     pasta.mkdir()
-    git(pasta, "init", "-q")
+    git(pasta, "init", "-q", f"--separate-git-dir={pasta}.git")
     git(pasta, "fetch", "-q", "--depth", "1", f"https://github.com/{repo}.git", commit)
     git(pasta, "checkout", "-q", commit)
     if git(pasta, "rev-parse", "HEAD") != commit:
         raise Erro(f"{repo}: o commit baixado não é o revisado")
+    data = int(git(pasta, "log", "-1", "--format=%ct"))
+    (pasta / ".git").unlink()
+    return data
+
+
+def limpar(nome, origem):
+    """Tira o que arquivos() não enxerga, para nada ser instalado sem aparecer na revisão."""
+    todos = [origem, *origem.rglob("*")]
+    if any(p.is_symlink() for p in todos):
+        raise Erro(f"{nome}: contém links simbólicos")
+    if not all(p.name.isprintable() for p in todos):
+        raise Erro(f"{nome}: contém nomes de arquivo com caracteres invisíveis")
+    for p in todos:
+        if p.name in OCULTOS and p.exists():
+            shutil.rmtree(p) if p.is_dir() else p.unlink()
 
 
 def remover_ignorados(nome, origem, padroes):
@@ -215,7 +239,7 @@ def arquivos(caminho):
     return {
         p.relative_to(caminho).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in lista
-        if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"
+        if p.is_file() and not set(OCULTOS) & set(p.relative_to(caminho).parts)
     }
 
 
@@ -239,22 +263,20 @@ def registro(s):
 
 def preparar(skills, nomes, tmp):
     """Baixa, confere e monta cada skill em uma pasta temporária."""
-    repos, prontas = {}, {}
+    repos, datas, prontas = {}, {}, {}
     for nome in nomes:
         s = skills[nome]
         chave = (s["repo"], s["commit"])
         if chave not in repos:
             repos[chave] = Path(tmp) / str(len(repos))
-            baixar(*chave, repos[chave])
+            datas[chave] = baixar(*chave, repos[chave])
         if s.get("externa"):
-            idade = time.time() - int(git(repos[chave], "log", "-1", "--format=%ct"))
-            if idade < IDADE_MINIMA * 86400:
+            if time.time() - datas[chave] < IDADE_MINIMA * 86400:
                 raise Erro(f"{nome}: o commit tem menos de {IDADE_MINIMA} dias")
         origem = repos[chave] / s["caminho"]
         if not (origem / "SKILL.md").is_file():
             raise Erro(f"{nome}: SKILL.md não encontrado")
-        if any(p.is_symlink() for p in [origem, *origem.rglob("*")]):
-            raise Erro(f"{nome}: contém links simbólicos")
+        limpar(nome, origem)
         remover_ignorados(nome, origem, s.get("ignorar", []))
         prontas[nome] = Path(tmp) / "prontas" / nome
         shutil.copytree(origem, prontas[nome])
@@ -338,14 +360,19 @@ def cmd_revisar(skills, args):
     """Baixa uma candidata, sem executar nada, no commit mais novo com a idade mínima."""
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repo) or not re.fullmatch(r"[a-z0-9-]+", args.skill):
         raise Erro("use: revisar dono/repositorio nome-da-skill")
-    tmp = Path(tempfile.mkdtemp(prefix="blueprint-revisar-"))
+    # A pasta fica para o agente ler. As de revisões antigas são apagadas aqui.
+    for velha in Path(tempfile.gettempdir()).glob(f"{REVISAO}*"):
+        if time.time() - velha.lstat().st_mtime > 86400:
+            shutil.rmtree(velha, ignore_errors=True)
+    tmp = Path(tempfile.mkdtemp(prefix=REVISAO))
     pasta = tmp / "repo"
-    git(tmp, "clone", "-q", "--filter=blob:none", "--no-checkout", f"https://github.com/{args.repo}.git", str(pasta))
+    git(tmp, "clone", "-q", "--filter=blob:none", "--no-checkout", f"--separate-git-dir={tmp / 'git'}",
+        f"https://github.com/{args.repo}.git", str(pasta))
     commit = git(pasta, "rev-list", "-1", f"--before={IDADE_MINIMA} days ago", "HEAD")
     if not commit:
         raise Erro(f"{args.repo}: não há commit com pelo menos {IDADE_MINIMA} dias")
     arqs = [Path(a) for a in git(pasta, "ls-tree", "-r", "--name-only", commit).splitlines()]
-    skills_md = [a for a in arqs if a.name == "SKILL.md" and len(a.parts) > 1]
+    skills_md = [a for a in arqs if a.name == "SKILL.md"]
     achadas = [a for a in skills_md if a.parent.name == args.skill] or [
         a for a in skills_md
         if re.search(rf"^name:\s*[\"']?{args.skill}[\"']?\s*$", git(pasta, "show", f"{commit}:{a.as_posix()}"), re.M)
@@ -357,9 +384,9 @@ def cmd_revisar(skills, args):
         raise Erro(f"não sei qual pasta é a skill. Repita com --caminho. Opções: {opcoes}")
     caminho = achadas[0].parent.as_posix()
     git(pasta, "checkout", "-q", commit)
+    (pasta / ".git").unlink()
     origem = pasta / caminho
-    if any(p.is_symlink() for p in [origem, *origem.rglob("*")]):
-        raise Erro(f"{args.skill}: contém links simbólicos")
+    limpar(args.skill, origem)
     print(f"Leia todos os arquivos em {origem}:")
     for arq in sorted(arquivos(origem)):
         print(f"    {arq}")
@@ -432,6 +459,9 @@ def cmd_atualizar(skills, args):
     regras = regras_de(skills, presentes)
     resumos = lock.get("_regras", {})
 
+    # As regras aparecem ao usuário como blueprint-uso.md; aceita também esse nome.
+    curto = lambda n: n.removeprefix("blueprint-") if n.endswith(".md") else n
+    args.nomes, args.substituir = [curto(n) for n in args.nomes], [curto(n) for n in args.substituir]
     pedidas = set(args.nomes) | set(args.substituir)
     fora = pedidas - set(registradas) - set(regras)
     if fora:
@@ -441,7 +471,7 @@ def cmd_atualizar(skills, args):
         regras = [r for r in regras if r in pedidas]
     for nome in registradas:
         if nome not in conhecidas:
-            motivo = "é de fora do catálogo" if lock[nome].get("externa") else "não está mais no catálogo para este programa"
+            motivo = "é de fora do catálogo; para atualizar, revise de novo e use --externas" if lock[nome].get("externa") else "não está mais no catálogo para este programa"
             print(f"[MANTIDA] {nome}: {motivo}")
         elif not destino(skills[nome], nome).exists():
             print(f"[REMOVIDA] {nome}: a pasta foi apagada do projeto e não será recriada")
@@ -561,6 +591,7 @@ def main():
     i.set_defaults(f=cmd_instalar)
     u = sub.add_parser("atualizar", help="mostra o que mudou desde a instalação; só altera com --aplicar")
     u.add_argument("nomes", nargs="*", metavar="SKILL_OU_REGRA", help="padrão: tudo o que a blueprint instalou")
+    u.add_argument("--externas", metavar="ARQUIVO", help="JSON com a versão nova de skills de fora do catálogo")
     u.add_argument("--aplicar", action="store_true")
     u.add_argument("--substituir", action="append", default=[], metavar="SKILL_OU_REGRA",
                    help="troca mesmo que tenha sido editada; as edições são perdidas")
@@ -572,7 +603,7 @@ def main():
     try:
         args.harness = descobrir_harness(args.harness)
         return args.f(carregar(args.harness, getattr(args, "externas", None)), args)
-    except Erro as e:
+    except (Erro, OSError) as e:
         print(f"Erro: {e}", file=sys.stderr)
         return 2
 
