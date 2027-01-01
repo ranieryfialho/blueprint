@@ -39,6 +39,16 @@ Até agora, a skill só foi usada de ponta a ponta no Claude Code. Nos outros pr
 
 No Claude Code, as skills vão para `.claude/skills/`. Nos demais, para `.agents/skills/`. O arquivo `blueprint-lock.json`, em `.claude/` ou `.agents/`, registra o commit de cada uma e os alertas que você aceitou.
 
+### Quando cada skill entra
+
+A `blueprint` também cria a regra `blueprint-uso.md`, que o agente lê em toda sessão. Ela diz qual skill usar em cada momento, sem você precisar citar o nome:
+
+- **ajuste pequeno:** só a `ponytail`, sem documento;
+- **mudança importante**, como pagamento, login ou banco de dados: um TDD curto antes e uma revisão de segurança depois;
+- **função grande:** a `onp-spec-driven`, com o plano de execução antes de programar.
+
+É uma orientação, não uma trava: se o agente pular um passo, cobre pelo nome da skill. Você pode editar a regra.
+
 ### Em um projeto já começado
 
 - Ela lê os arquivos antes e pergunta o que você quer fazer agora, em vez de perguntar o que construir.

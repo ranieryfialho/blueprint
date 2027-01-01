@@ -27,7 +27,9 @@ TENTATIVAS = 10
 
 # Os demais harnesses leem .agents/skills. "outro" vale para qualquer um fora da lista.
 HARNESSES = ("claude", "codex", "cursor", "opencode", "antigravity", "gemini", "outro")
+REGRA_GERAL = "uso.md"  # vale para qualquer skill instalada
 AVISOS = {
+    REGRA_GERAL: "Antes de começar qualquer pedido neste projeto",
     "documentos.md": "Antes de criar ou alterar PRD, RFC, ADR ou TDD",
     "telas.md": "Antes de criar, redesenhar ou programar telas",
 }
@@ -273,10 +275,12 @@ def avisar_regra(regra, harness, alterar):
     with instrucoes.open("a", encoding="utf-8") as f:
         f.write(espaco + linhas)
     print(f"[OK] aviso acrescentado ao fim de {instrucoes}")
+    return True
 
 
 def regras_de(skills, nomes):
-    return sorted({Path(skills[n]["regras"]).name for n in nomes if "regras" in skills[n]})
+    regras = {Path(skills[n]["regras"]).name for n in nomes if "regras" in skills[n]}
+    return sorted(regras | {REGRA_GERAL}) if nomes else []
 
 
 def cmd_listar(skills, args):
@@ -441,10 +445,11 @@ def cmd_atualizar(skills, args):
             print(f"[OK] {nome} @ {skills[nome]['commit'][:12]}")
         for regra in novas + trocas_regras:
             gravar_regra(regra, args.harness, lock)
-        for regra in regras:
-            if caminho_regra(regra, args.harness).exists():
-                avisar_regra(regra, args.harness, args.alterar_instrucoes)
-    if trocas or novas or trocas_regras:
+        avisos = [
+            avisar_regra(r, args.harness, args.alterar_instrucoes)
+            for r in regras if caminho_regra(r, args.harness).exists()
+        ]
+    if any(avisos) or trocas or novas or trocas_regras:
         print("Reinicie a sessão para carregar as mudanças.")
     else:
         print("Nada foi alterado.")
