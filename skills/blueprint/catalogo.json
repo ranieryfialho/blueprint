@@ -13,6 +13,7 @@
       "caminho": "skills/onp-spec-driven", "prioridade": 1,
       "usar_quando": "Projeto médio ou grande, com 2 sinais de tamanho ou mais: gera PRD, ADR, TDD, spec e tarefas com verificação por testes",
       "evitar_quando": "Projeto pequeno, com 0 ou 1 sinal. Já gerar um TDD não é motivo para deixá-la de fora", "conflita_com": [],
+      "ajustes": "onp-spec-driven.md",
       "revisao": "completa",
       "nota": "O código não acessa a internet. Ela executa os comandos definidos em onpspec.config.json, então não a use em um projeto clonado de quem você não confia. O comando executar abre outras sessões do agente com edição automática, cria pastas ao lado do projeto e faz commits. O alerta crítico do Snyk trata do uso com o Cursor. O do Socket é uma falha de baixa gravidade em um trecho que não é usado.",
       "versoes": {
@@ -40,6 +41,7 @@
       "usar_quando": "Sempre em projeto médio ou grande: PRD do projeto inteiro, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando é para um cliente ou outra pessoa precisa aprovar, ou quando o problema ou o público não está claro",
       "evitar_quando": "Projeto pequeno, sem cliente ou aprovador, com problema e público já claros", "conflita_com": [],
       "regras": "documentos.md",
+      "ajustes": "documentos.md",
       "revisao": "completa", "nota": "Só texto, sem código. O alerta médio do Snyk é porque ela pode ler reclamações ou chamados escritos por terceiros, que poderiam conter instruções maliciosas."
     },
     "create-rfc": {
@@ -48,6 +50,7 @@
       "usar_quando": "Há mais de um caminho técnico e falta decidir",
       "evitar_quando": "A arquitetura já está decidida", "conflita_com": [],
       "regras": "documentos.md",
+      "ajustes": "documentos.md",
       "revisao": "completa", "nota": "Só texto, sem código."
     },
     "create-adr": {
@@ -56,6 +59,7 @@
       "usar_quando": "Sempre em projeto médio ou grande, inclusive junto com a onp-spec-driven. Em projeto pequeno, quando uma decisão de arquitetura precisa ficar registrada",
       "evitar_quando": "Projeto pequeno sem decisão de arquitetura a registrar", "conflita_com": [],
       "regras": "documentos.md",
+      "ajustes": "documentos.md",
       "revisao": "completa", "nota": "Só texto, sem código. Serve para decisões do projeto inteiro. A onp-spec-driven exige um ADR próprio em cada função grande."
     },
     "technical-design-doc-creator": {
@@ -64,6 +68,7 @@
       "usar_quando": "Sempre, em qualquer tamanho: é a skill padrão para escrever o TDD, inclusive junto com a onp-spec-driven. Só as seções opcionais variam com o tamanho do projeto",
       "evitar_quando": "Só se o usuário pedir para tirar", "conflita_com": [],
       "regras": "documentos.md",
+      "ajustes": "documentos.md",
       "revisao": "completa", "nota": "Só texto, sem código. Também pode ser acionada quando se pede um RFC. Serve para o TDD do projeto inteiro. A onp-spec-driven exige um TDD próprio em cada função grande."
     },
     "impeccable": {
@@ -73,6 +78,7 @@
       "evitar_quando": "Não há interface", "conflita_com": [],
       "ignorar": ["scripts"],
       "versoes": {"outro": {"caminho": ".agents/skills/impeccable", "ignorar": ["scripts", "agents"]}},
+      "ajustes": "impeccable.md",
       "revisao": "completa",
       "nota": "A pasta scripts não é instalada: ela baixaria um programa pronto do GitHub, que não foi revisado. Ficam as orientações de design. O modo ao vivo, as capturas de tela e o detector automático não funcionam. Os alertas do Socket e do Snyk avaliam a skill inteira, com essa pasta."
     },
@@ -82,6 +88,7 @@
       "usar_quando": "O projeto tem telas e o usuário quer desenhá-las no Google Stitch antes de programar, com ou sem imagem de referência. Funciona junto com a impeccable, que cuida da interface no código",
       "evitar_quando": "Não há interface, ou o usuário não quer usar o Stitch ou não pode enviar o projeto ao Google", "conflita_com": [],
       "regras": "telas.md", "script": "stitch.py", "auditoria": "stitch::generate-design",
+      "ajustes": "stitch-generate-design.md",
       "revisao": "completa",
       "nota": "A skill é só texto. Ela ainda não tem auditoria no skills.sh, por isso aparece como alerta. Os prompts e as imagens de referência são enviados ao Google: não use dados reais de clientes ou pacientes, e confira no Stitch os limites de uso e a política de dados. Exige conta e chave de API do Stitch. O repositório é do Google Labs, mas não é um produto oficialmente suportado. A blueprint acrescenta um script próprio, que guarda a chave em um arquivo pessoal, envia a referência, gera e baixa as telas, e só acessa stitch.googleapis.com."
     },
@@ -98,6 +105,7 @@
       "usar_quando": "Há login, dados pessoais, pagamentos ou exposição à internet",
       "evitar_quando": "Script local sem dados sensíveis", "conflita_com": [],
       "ignorar": ["delegate", "examples", "diff-review/examples", "unit-review/examples", "**/*.test.cjs"],
+      "ajustes": "security-audit.md",
       "revisao": "completa",
       "nota": "Uma auditoria completa usa dezenas de agentes e pode levar horas; ela pede aprovação antes. Se você permitir, consulta registros públicos, como o npm, enviando nomes e versões de pacotes públicos. Ao procurar segredos esquecidos no código, os valores encontrados podem entrar na conversa. Testes, exemplos e o executor externo de agentes não são instalados. A página de detalhes do Socket mostra aprovação, embora o resumo diga crítico."
     },

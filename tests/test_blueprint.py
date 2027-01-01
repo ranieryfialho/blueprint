@@ -258,6 +258,22 @@ class Atualizar(Base):
         self.rodar("atualizar", "--aplicar", "--substituir", "x")
         self.assertIn("novo", (self.instalada() / "SKILL.md").read_text(encoding="utf-8"))
 
+    def test_ajustes_entram_apos_o_cabecalho_e_sao_atualizados(self):
+        pasta = self.tmp / "ajustes"
+        pasta.mkdir()
+        (pasta / "x.md").write_text("ajuste um\n", encoding="utf-8")
+        self.enterContext_(mock.patch.object(blueprint, "AJUSTES", pasta))
+        self.por_no_catalogo(self.lock()["x"]["commit"], ajustes="x.md")
+        self.assertIn("[ATUALIZAR] x", self.rodar("atualizar", "--aplicar")[1])
+        texto = (self.instalada() / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(texto.startswith("---\nname: x\n---\n\n## Ajustes da blueprint\n"), texto)
+        self.assertIn("[EM DIA] x", self.rodar("atualizar")[1])
+        (pasta / "x.md").write_text("ajuste dois\n", encoding="utf-8")
+        self.rodar("atualizar", "--aplicar")
+        texto = (self.instalada() / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("ajuste dois", texto)
+        self.assertNotIn("ajuste um", texto)
+
     def test_aceita_o_nome_completo_da_regra(self):
         codigo, saida = self.rodar("atualizar", "blueprint-uso.md")
         self.assertEqual(codigo, 0, saida)
@@ -281,6 +297,14 @@ class Textos(unittest.TestCase):
             for nome in self.skills:
                 with self.subTest(arquivo=arquivo.name, skill=nome):
                     self.assertIn(f"`{nome}`", texto)
+
+    def test_todo_ajuste_e_usado(self):
+        usados = {s["ajustes"] for s in self.skills.values() if "ajustes" in s}
+        self.assertEqual({p.name for p in (SKILL / "ajustes").iterdir()}, usados)
+
+    def test_regras_continuam_leves(self):
+        """No Claude Code, elas são lidas em toda sessão. O que for longo vai em ajustes/."""
+        self.assertLess(sum(p.stat().st_size for p in (SKILL / "regras").iterdir()), 10_000)
 
     def test_toda_regra_tem_aviso(self):
         self.assertEqual({p.name for p in (SKILL / "regras").iterdir()}, blueprint.AVISOS.keys())

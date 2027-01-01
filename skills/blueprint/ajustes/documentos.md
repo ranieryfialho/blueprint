@@ -1,0 +1,9 @@
+- **O documento sai completo**, no modelo e com a lista de verificação desta skill. Não encurte, não junte nem omita seções e campos, mesmo em projeto pequeno ou de uma pessoa só. Campo ou seção sem o que dizer fica no documento com "não se aplica" e o motivo.
+  - TDD: as seções obrigatórias e as críticas (segurança, testes, monitoramento e como voltar atrás) entram sempre; só as opcionais variam com o tamanho do projeto.
+  - ADR: use o formato MADR.
+  - `tlc-prd`: é a exceção ao "não se aplica", porque o modelo dela manda omitir a seção sem conteúdo.
+- A `ponytail` vale para o código. Ela não encurta documentos.
+- Pergunte só o que o código e a conversa não respondem.
+- Grave o documento como arquivo, na pasta e com o nome da regra `blueprint-documentos.md`, mesmo que a skill só o mostre na conversa ou ofereça publicar em outro lugar.
+- Ordem, quando houver mais de um: PRD (o que e por quê), RFC (comparar caminhos), ADR (decisão tomada), TDD (como construir). Faça só os necessários e ligue cada um aos anteriores.
+- Antes de pedir aprovação, confira o documento item por item na lista de verificação da skill e complete o que faltar. Depois mostre o caminho e um resumo, e espere o sim do usuário.

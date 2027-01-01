@@ -51,6 +51,8 @@ A `blueprint` também cria a regra `blueprint-uso.md`, que o agente lê em toda 
 
 Depois de instalar, faça um commit só com as skills e regras. Sem ele, a `security-audit` revisa os arquivos das skills junto com o seu código.
 
+As instruções longas de cada skill não ficam nessa regra, para não gastar tokens em toda sessão. A `blueprint` as acrescenta ao começo do `SKILL.md` da skill, sob o título "Ajustes da blueprint", e elas só carregam quando a skill é usada. O resto da skill continua como o autor escreveu, menos o nome e o que o catálogo deixa de fora.
+
 É uma orientação, não uma trava: se o agente pular um passo, cobre pelo nome da skill. Você pode editar a regra.
 
 Antes da primeira função ou mudança importante, o agente cria a diretriz do projeto em `docs/`: PRD, ADRs e TDD, e RFC se houver escolha em aberto, conforme as skills instaladas. Os documentos de cada função detalham essa diretriz, sem substituí-la.
@@ -126,7 +128,7 @@ Você precisa de uma conta e de uma chave de API do Stitch. No fim da instalaç�
 
 Prompts e imagens são enviados ao Google: não use dados reais de clientes ou pacientes.
 
-As regras do fluxo ficam em `blueprint-telas.md`, na mesma pasta de `blueprint-documentos.md`, e também podem ser editadas.
+O fluxo fica nos ajustes da própria skill. O que vale sempre, como consultar `docs/refs/`, fica em `blueprint-telas.md`, na mesma pasta de `blueprint-documentos.md`.
 
 ### Tamanho do projeto
 

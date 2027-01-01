@@ -20,6 +20,7 @@ from pathlib import Path
 CATALOGO = Path(__file__).resolve().parent.parent / "catalogo.json"
 REGRAS = CATALOGO.parent / "regras"
 SCRIPTS = CATALOGO.parent / "scripts"
+AJUSTES = CATALOGO.parent / "ajustes"
 AUDITORIA = "https://www.skills.sh/tele/audit"
 BUSCA = "https://skills.sh/api/search"
 # Dias, para um commit de fora do catálogo. A data é escolhida por quem cria o commit: evita
@@ -100,6 +101,8 @@ def carregar(harness, externas=None):
             raise Erro(f"{nome}: arquivo de regras não encontrado")
         if "script" in s and not (SCRIPTS / Path(s["script"]).name).is_file():
             raise Erro(f"{nome}: script não encontrado")
+        if "ajustes" in s and not (AJUSTES / Path(s["ajustes"]).name).is_file():
+            raise Erro(f"{nome}: arquivo de ajustes não encontrado")
         for padrao in s.get("ignorar", []):
             if not padrao or Path(padrao).is_absolute() or ".." in Path(padrao).parts:
                 raise Erro(f"{nome}: padrão inválido em ignorar: {padrao!r}")
@@ -207,6 +210,17 @@ def ajustar_nome(nome, pasta):
     arq.write_text(re.sub(r"^name:.*$", f"name: {nome}", texto, count=1, flags=re.M), encoding="utf-8")
 
 
+def por_ajustes(nome, pasta, ajustes):
+    """Põe os ajustes da blueprint logo depois do cabeçalho: só ocupam a conversa quando a skill é usada."""
+    arq = pasta / "SKILL.md"
+    partes = re.match(r"(---\n.*?\n---\n)(.*)", arq.read_text(encoding="utf-8"), re.S)
+    if not partes:
+        raise Erro(f"{nome}: SKILL.md sem cabeçalho")
+    texto = (AJUSTES / Path(ajustes).name).read_text(encoding="utf-8")
+    arq.write_text(f"{partes[1]}\n## Ajustes da blueprint\n\nValem por cima do resto desta skill.\n\n"
+                   f"{texto}\n<!-- fim dos ajustes da blueprint -->\n{partes[2]}", encoding="utf-8")
+
+
 def ler_json(caminho):
     if not caminho.exists():
         return {}
@@ -256,6 +270,8 @@ def registro(s):
     dados = {"repo": s["repo"], "commit": s["commit"], "caminho": s["caminho"], "ignorados": s.get("ignorar", [])}
     if "script" in s:
         dados["script"] = resumo(SCRIPTS / Path(s["script"]).name)
+    if "ajustes" in s:
+        dados["ajustes"] = resumo(AJUSTES / Path(s["ajustes"]).name)
     if s.get("externa"):
         dados["externa"] = True
     return dados
@@ -281,6 +297,8 @@ def preparar(skills, nomes, tmp):
         prontas[nome] = Path(tmp) / "prontas" / nome
         shutil.copytree(origem, prontas[nome])
         ajustar_nome(nome, prontas[nome])
+        if "ajustes" in s:
+            por_ajustes(nome, prontas[nome], s["ajustes"])
         if "script" in s:
             arq = prontas[nome] / "scripts" / f"blueprint-{Path(s['script']).name}"
             arq.parent.mkdir(exist_ok=True)

@@ -81,7 +81,7 @@ Escolha pelos campos `usar_quando`, `evitar_quando` e `conflita_com` do catálog
 - Se o projeto é para um cliente, ou outra pessoa precisa aprovar o que será feito, recomende a `tlc-prd` em qualquer tamanho, para combinar o que está incluído.
 - Recomende a `stitch-generate-design` só se o usuário quiser usar o Stitch. Avise que os prompts e as imagens vão para o Google. Ela não substitui a `impeccable`: recomende as duas.
 - Nas demais, recomende o mínimo. Não inclua as que já estão instaladas.
-- Se uma skill já disponível, global ou de fora do catálogo, serve ao mesmo fim de uma que você recomendaria, mostre as duas e pergunte: usar só a que já existe (recomendada se for a mesma skill) ou instalar a do catálogo. Isso vale também para as obrigatórias. Diga que a existente não passou pela revisão da blueprint e que as regras de pastas só entram com a do catálogo. Não altere nem apague a existente.
+- Se uma skill já disponível, global ou de fora do catálogo, serve ao mesmo fim de uma que você recomendaria, mostre as duas e pergunte: usar só a que já existe (recomendada se for a mesma skill) ou instalar a do catálogo. Isso vale também para as obrigatórias. Diga que a existente não passou pela revisão da blueprint e que as regras de pastas e os ajustes da blueprint só entram com a do catálogo. Não altere nem apague a existente.
 - Se o projeto já tem código, o TDD do projeto descreve o que existe e para onde vai. PRD e ADRs tratam do que será criado ou alterado.
 - Mostre uma tabela com skill e motivo, ligado ao que o usuário respondeu. Diga também o que ficou de fora, se for relevante.
 
@@ -114,7 +114,7 @@ Se nada passar, diga isso e siga só com o catálogo.
 
 ### Conectar o Stitch
 
-Siga a seção "Chave do Stitch" de [regras/telas.md](regras/telas.md). `SCRIPT` ali é `python3 <pasta desta skill>/scripts/stitch.py`.
+Siga a seção "Chave do Stitch" de [ajustes/stitch-generate-design.md](ajustes/stitch-generate-design.md). `SCRIPT` ali é `python3 <pasta desta skill>/scripts/stitch.py`.
 Rode primeiro `SCRIPT verificar`: se já houver uma chave válida neste computador, diga isso e pule o resto.
 Se o usuário preferir deixar para depois, tudo bem: a chave será pedida na primeira tela.
 
@@ -125,7 +125,7 @@ Se ele tem uma imagem de referência, diga para mandá-la junto com o pedido da 
 1. Rode `INSTALADOR atualizar`. Sem `--aplicar`, ele só mostra o que mudou, com a auditoria das skills que têm versão nova. Ele compara com a blueprint instalada aqui: para receber novidades, o usuário repete antes o comando de instalação dela.
 2. Se tudo estiver `[EM DIA]`, diga isso em uma linha e siga.
 3. Explique as mudanças em linguagem simples e pergunte, em múltipla escolha, se ele quer atualizar. Trate alertas como na seção 5.
-4. Para cada item `[CONFIRMAR]`, mostre as diferenças e pergunte separadamente: manter como está ou trocar pela versão nova. Avise que trocar **apaga as edições dele**. Se ele quiser juntar as duas em uma regra, edite o arquivo com ele.
+4. Para cada item `[CONFIRMAR]`, mostre as diferenças e pergunte separadamente: manter como está ou trocar pela versão nova. Avise que trocar **apaga as edições dele**. Se ele quiser juntar as duas, edite o arquivo com ele. Em uma skill, avise também que mantê-la como está deixa de fora os ajustes novos da blueprint, que ficam no começo do `SKILL.md`.
 5. Skill de fora do catálogo aparece como `[MANTIDA]`. Se o usuário quiser atualizá-la, repita os passos de "O que o catálogo não cobre" e acrescente `--externas <arquivo>` ao `atualizar`.
 6. Rode `INSTALADOR atualizar --aplicar`, com `--substituir <nome>` só para os que ele mandou trocar, e `--aceitar-risco` e `--alterar-instrucoes` como na seção 5. Para atualizar só alguns, escreva os nomes depois de `atualizar`.
 
